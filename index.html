@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>CBT Exam Portal</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+body{background:#0f172a;color:#f1f5f9;min-height:100vh;display:flex;flex-direction:column;padding-bottom:76px}
+.top{position:sticky;top:0;z-index:10;background:#1e293b;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #334155}
+.title{font-size:14px;font-weight:700;color:#e2e8f0;max-width:56%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.timer{background:#0f172a;color:#38bdf8;font-weight:800;padding:5px 10px;border-radius:8px;font-size:14px;border:1px solid #334155}
+.timer.low{color:#f87171;border-color:#ef4444;animation:pulse 1s infinite}
+@keyframes pulse{50%{opacity:.6}}
+.subbar{background:#162032;padding:7px 14px;font-size:11px;color:#94a3b8;display:flex;justify-content:space-between;border-bottom:1px solid #1e293b}
+.pal{display:flex;gap:6px;overflow-x:auto;padding:10px 14px;background:#0f172a;border-bottom:1px solid #1e293b}
+.pbtn{min-width:34px;height:34px;border-radius:8px;border:1px solid #334155;background:#1e293b;color:#cbd5e1;font-weight:700;font-size:13px;cursor:pointer}
+.pbtn.cur{outline:2px solid #38bdf8;outline-offset:1px}
+.pbtn.ans{background:#16a34a;color:#fff;border-color:#16a34a}
+.pbtn.rev{background:#9333ea;color:#fff;border-color:#9333ea}
+.pbtn.vis{background:#dc2626;color:#fff;border-color:#dc2626}
+.card{padding:16px 14px;flex:1}
+.qmeta{font-size:12px;color:#38bdf8;font-weight:700;margin-bottom:8px;display:flex;justify-content:space-between}
+.qtxt{font-size:16px;line-height:1.5;font-weight:600;margin-bottom:16px;color:#f8fafc}
+.opt{background:#1e293b;border:1.5px solid #334155;border-radius:12px;padding:12px 14px;margin-bottom:10px;display:flex;gap:10px;align-items:flex-start;cursor:pointer;transition:.15s}
+.opt.sel{background:#1d4ed8;border-color:#60a5fa;color:#fff}
+.okey{font-weight:800;min-width:22px;color:#93c5fd}
+.opt.sel .okey{color:#fff}
+.foot{position:fixed;bottom:0;left:0;right:0;background:#1e293b;padding:10px 12px;border-top:1px solid #334155;display:grid;grid-template-columns:1fr 1fr 1fr 1.3fr;gap:8px}
+.btn{border:none;border-radius:10px;padding:11px 6px;font-weight:700;font-size:12px;cursor:pointer;color:#fff}
+.b-gray{background:#334155}.b-purp{background:#7e22ce}.b-blue{background:#2563eb}.b-green{background:#16a34a}.b-red{background:#dc2626}
+.res{padding:16px 14px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}
+.stat{background:#1e293b;border:1px solid #334155;border-radius:12px;padding:12px;text-align:center}
+.stat b{display:block;font-size:20px;margin-top:4px;color:#38bdf8}
+.rev-item{background:#1e293b;border-radius:10px;padding:12px;margin-top:10px;border-left:4px solid #64748b;font-size:13px;line-height:1.45}
+.rev-item.ok{border-left-color:#22c55e}.rev-item.bad{border-left-color:#ef4444}
+.hide{display:none}
+</style>
+</head>
+<body>
+<div id="examView">
+  <div class="top">
+    <div class="title" id="eTitle">SSC / Railway CBT</div>
+    <div style="display:flex;gap:8px;align-items:center">
+      <div class="timer" id="timer">05:00</div>
+      <button class="btn b-red" style="padding:6px 10px" onclick="confirmSubmit()">Submit</button>
+    </div>
+  </div>
+  <div class="subbar">
+    <span>Marking: <b>+2 / -0.5</b></span>
+    <span>🟢Ans 🔴Skip 🟣Review</span>
+  </div>
+  <div class="pal" id="pal"></div>
+  <div class="card">
+    <div class="qmeta"><span id="qNum">Question 1/5</span><span id="qStatus">Not Answered</span></div>
+    <div class="qtxt" id="qTxt">Loading exam...</div>
+    <div id="opts"></div>
+  </div>
+  <div class="foot">
+    <button class="btn b-gray" onclick="clearAns()">Clear</button>
+    <button class="btn b-purp" onclick="toggleRev()">Review</button>
+    <button class="btn b-gray" onclick="move(-1)">Prev</button>
+    <button class="btn b-blue" id="nextBtn" onclick="move(1)">Save &amp; Next</button>
+  </div>
+</div>
+
+<div id="resView" class="res hide">
+  <h2 style="font-size:19px;margin-bottom:6px">📊 CBT Exam Scorecard</h2>
+  <p style="font-size:12px;color:#94a3b8" id="resSub"></p>
+  <div class="grid" id="resGrid"></div>
+  <button class="btn b-green" style="width:100%;padding:14px;font-size:15px;margin-bottom:14px" onclick="syncBot()">💾 Save Score &amp; Claim Quiz Points</button>
+  <h3 style="font-size:15px;margin-bottom:6px">📝 Detailed Answer Review</h3>
+  <div id="revList"></div>
+</div>
+
+<script>
+const tg = window.Telegram ? window.Telegram.WebApp : null;
+if (tg) { tg.ready(); tg.expand(); }
+
+const FALLBACK = {
+  id: "demo_" + Date.now().toString(36),
+  t: "SSC & Railway CBT Mock",
+  m: 3,
+  q: [
+    ["Indian Constitution ke kis Article mein 'Right to Equality' diya gaya hai?", ["Article 14-18", "Article 19-22", "Article 23-24", "Article 32"], 0, "Articles 14 to 18 cover Right to Equality."],
+    ["ISRO ka headquarters kis shahar mein sthit hai?", ["Bengaluru", "Hyderabad", "Mumbai", "Sriharikota"], 0, "ISRO headquarters is in Bengaluru, Karnataka."],
+    ["Human body ki sabse badi gland (granthi) kaun si hai?", ["Liver", "Pancreas", "Thyroid", "Pituitary"], 0, "Liver is the largest gland in the human body."],
+    ["Planning Commission ko replace karke NITI Aayog kab bana?", ["1 Jan 2015", "15 Aug 2014", "1 Apr 2016", "26 Jan 2015"], 0, "NITI Aayog was formed on 1 January 2015."],
+    ["Battle of Plassey kis varsh ladi gayi thi?", ["1757", "1764", "1857", "1761"], 0, "Battle of Plassey was fought on 23 June 1757."]
+  ]
+};
+
+let exam = FALLBACK, cur = 0, ans = [], rev = [], vis = [], totalSec = 180, leftSec = 180, iv = null, resultPayload = null;
+
+async function decodeHash() {
+  try {
+    const m = location.hash.match(/d=([^&]+)/);
+    if (!m) return null;
+    let b64 = m[1].replace(/-/g, "+").replace(/_/g, "/");
+    while (b64.length % 4) b64 += "=";
+    const bin = atob(b64);
+    const bytes = Uint8Array.from(bin, c => c.charCodeAt(0));
+    const ds = new DecompressionStream("deflate");
+    const w = ds.writable.getWriter();
+    w.write(bytes); w.close();
+    const txt = await new Response(ds.readable).text();
+    const parsed = JSON.parse(txt);
+    if (parsed && Array.isArray(parsed.q) && parsed.q.length) return parsed;
+  } catch (e) {}
+  return null;
+}
+
+function renderPal() {
+  const el = document.getElementById("pal");
+  el.innerHTML = exam.q.map((_, i) => {
+    let cls = "pbtn";
+    if (i === cur) cls += " cur";
+    if (rev[i]) cls += " rev";
+    else if (ans[i] !== null) cls += " ans";
+    else if (vis[i]) cls += " vis";
+    return `<button class="${cls}" onclick="jump(${i})">${i+1}</button>`;
+  }).join("");
+}
+
+function renderQ() {
+  vis[cur] = true;
+  const q = exam.q[cur], labels = ["A", "B", "C", "D"];
+  document.getElementById("qNum").textContent = `Question ${cur+1} / ${exam.q.length}`;
+  document.getElementById("qStatus").textContent = rev[cur] ? "🟣 Marked for Review" : (ans[cur] !== null ? "🟢 Answered" : "⚪ Not Answered");
+  document.getElementById("qTxt").textContent = q[0];
+  document.getElementById("opts").innerHTML = q[1].map((o, i) =>
+    `<div class="opt ${ans[cur]===i?'sel':''}" onclick="pick(${i})"><span class="okey">${labels[i]})</span><span>${esc(o)}</span></div>`
+  ).join("");
+  document.getElementById("nextBtn").textContent = cur === exam.q.length - 1 ? "Submit Exam" : "Save & Next";
+  renderPal();
+}
+
+function esc(s) { return String(s).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
+function pick(i) { ans[cur] = i; renderQ(); }
+function clearAns() { ans[cur] = null; rev[cur] = false; renderQ(); }
+function toggleRev() { rev[cur] = !rev[cur]; renderQ(); }
+function jump(i) { cur = i; renderQ(); }
+function move(d) {
+  if (d === 1 && cur === exam.q.length - 1) return confirmSubmit();
+  cur = Math.max(0, Math.min(exam.q.length - 1, cur + d));
+  renderQ();
+}
+
+function startTimer() {
+  const tEl = document.getElementById("timer");
+  const draw = () => {
+    const mm = String(Math.floor(leftSec / 60)).padStart(2, "0");
+    const ss = String(leftSec % 60).padStart(2, "0");
+    tEl.textContent = `${mm}:${ss}`;
+    tEl.classList.toggle("low", leftSec <= 45);
+  };
+  draw();
+  iv = setInterval(() => {
+    leftSec--;
+    draw();
+    if (leftSec <= 0) { clearInterval(iv); submitExam(); }
+  }, 1000);
+}
+
+function confirmSubmit() {
+  const left = ans.filter(x => x === null).length;
+  const msg = left ? `${left} questions skipped hain. Kya exam submit karein?` : "Exam submit karke result dekhein?";
+  if (tg && tg.showConfirm) tg.showConfirm(msg, ok => { if (ok) submitExam(); });
+  else if (confirm(msg)) submitExam();
+}
+
+function submitExam() {
+  clearInterval(iv);
+  let ok = 0, bad = 0, skip = 0;
+  exam.q.forEach((q, i) => {
+    if (ans[i] === null) skip++;
+    else if (ans[i] === q[2]) ok++;
+    else bad++;
+  });
+  const marks = +(ok * 2 - bad * 0.5).toFixed(2);
+  const maxM = exam.q.length * 2;
+  const acc = (ok + bad) ? Math.round((ok * 100) / (ok + bad)) : 0;
+  const used = Math.max(1, totalSec - leftSec);
+  resultPayload = { id: exam.id, t: exam.t, n: exam.q.length, ok, bad, skip, m: marks, sec: used };
+
+  document.getElementById("examView").classList.add("hide");
+  document.getElementById("resView").classList.remove("hide");
+  document.getElementById("resSub").textContent = `${exam.t} • Time: ${Math.floor(used/60)}m ${used%60}s`;
+  document.getElementById("resGrid").innerHTML = `
+    <div class="stat">Final Marks<b>${marks} / ${maxM}</b></div>
+    <div class="stat">Accuracy<b>${acc}%</b></div>
+    <div class="stat">Right / Wrong<b>✅ ${ok} | ❌ ${bad}</b></div>
+    <div class="stat">Skipped<b>⏭️ ${skip}</b></div>
+  `;
+  const labels = ["A", "B", "C", "D"];
+  document.getElementById("revList").innerHTML = exam.q.map((q, i) => {
+    const isOk = ans[i] === q[2], isSkip = ans[i] === null;
+    const cls = isSkip ? "" : (isOk ? "ok" : "bad");
+    const your = isSkip ? "Skipped" : `${labels[ans[i]]}) ${esc(q[1][ans[i]])}`;
+    const right = `${labels[q[2]]}) ${esc(q[1][q[2]])}`;
+    const exp = q[3] ? `<div style="color:#94a3b8;margin-top:4px">💡 ${esc(q[3])}</div>` : "";
+    return `<div class="rev-item ${cls}"><b>Q${i+1}: ${esc(q[0])}</b><div style="margin-top:4px">Aapka: <b>${your}</b><br>Sahi: <b style="color:#4ade80">${right}</b></div>${exp}</div>`;
+  }).join("");
+
+  if (tg && tg.MainButton) {
+    tg.MainButton.setText("💾 Save Score & Claim Points");
+    tg.MainButton.onClick(syncBot);
+    tg.MainButton.show();
+  }
+}
+
+function syncBot() {
+  if (!resultPayload) return;
+  if (tg && tg.sendData) {
+    tg.sendData(JSON.stringify(resultPayload));
+  } else {
+    alert("Telegram app ke andar open karne par score automatic bot mein save hoga!\nMarks: " + resultPayload.m);
+  }
+}
+
+(async () => {
+  const custom = await decodeHash();
+  if (custom) exam = custom;
+  document.getElementById("eTitle").textContent = exam.t || "CBT Exam";
+  ans = Array(exam.q.length).fill(null);
+  rev = Array(exam.q.length).fill(false);
+  vis = Array(exam.q.length).fill(false);
+  totalSec = leftSec = (exam.m || 5) * 60;
+  renderQ();
+  startTimer();
+})();
+</script>
+</body>
+</html>
+<!-- END OF index.html -->
