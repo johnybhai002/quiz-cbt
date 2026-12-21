@@ -3,74 +3,252 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>CBT Exam Portal</title>
+<title>Anant Singh CBT Portal</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
-*{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
-body{background:#0f172a;color:#f1f5f9;min-height:100vh;display:flex;flex-direction:column;padding-bottom:76px}
-.top{position:sticky;top:0;z-index:10;background:#1e293b;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #334155}
-.title{font-size:14px;font-weight:700;color:#e2e8f0;max-width:56%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.timer{background:#0f172a;color:#38bdf8;font-weight:800;padding:5px 10px;border-radius:8px;font-size:14px;border:1px solid #334155}
+:root{
+  --bg:#0b1120;--card:#151f32;--card2:#1e293b;--bd:#334155;--tx:#f1f5f9;--sub:#94a3b8;
+  --pri:#38bdf8;--blue:#2563eb;--grn:#16a34a;--red:#dc2626;--purp:#9333ea;--amb:#f59e0b;
+  --qfs:16px;
+}
+body.light{
+  --bg:#f1f5f9;--card:#ffffff;--card2:#e2e8f0;--bd:#cbd5e1;--tx:#0f172a;--sub:#475569;
+  --pri:#0284c7;
+}
+*{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
+body{background:var(--bg);color:var(--tx);min-height:100vh;display:flex;flex-direction:column;transition:background .2s,color .2s}
+.hide{display:none!important}
+.btn{border:none;border-radius:10px;padding:11px 10px;font-weight:700;font-size:13px;cursor:pointer;color:#fff;transition:transform .1s,opacity .15s}
+.btn:active{transform:scale(.97)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.b-gray{background:#475569}.b-purp{background:#7e22ce}.b-blue{background:#2563eb}.b-grn{background:#16a34a}.b-red{background:#dc2626}.b-amb{background:#d97706}
+
+/* Toast Warning */
+#toast{position:fixed;top:14px;left:50%;transform:translateX(-50%) translateY(-90px);z-index:99;background:#78350f;color:#fef3c7;border:1.5px solid #f59e0b;padding:10px 14px;border-radius:12px;font-size:12.5px;font-weight:700;max-width:92%;text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.45);transition:transform .28s ease}
+#toast.show{transform:translateX(-50%) translateY(0)}
+
+/* Instruction Screen */
+.inst-wrap{padding:18px 14px 28px;max-width:640px;margin:0 auto;width:100%}
+.brand-bar{background:linear-gradient(135deg,#1e3a8a,#0f172a);border:1px solid #38bdf8;border-radius:16px;padding:16px;margin-bottom:14px;color:#fff}
+.brand-bar small{color:#38bdf8;font-weight:800;letter-spacing:.6px;font-size:11px;text-transform:uppercase}
+.brand-bar h1{font-size:20px;margin-top:4px;line-height:1.3}
+.meta-row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.mbox{background:rgba(15,23,42,.65);border:1px solid rgba(148,163,184,.25);border-radius:10px;padding:8px;text-align:center;font-size:11px;color:#cbd5e1}
+.mbox b{display:block;font-size:15px;color:#fff;margin-top:2px}
+.ibox{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:14px;margin-bottom:12px;font-size:13px;line-height:1.55}
+.ibox h3{font-size:14px;margin-bottom:8px;color:var(--pri)}
+.ibox ul{padding-left:18px;color:var(--sub)}
+.ibox li{margin-bottom:5px}
+.legend{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px;font-size:12px}
+.leg{display:flex;align-items:center;gap:7px;color:var(--sub)}
+.dot{width:18px;height:18px;border-radius:5px;display:inline-flex;align-items:center;justify-content:center;font-size:10px;font-weight:800;color:#fff;flex-shrink:0}
+.d-nv{background:#334155}.d-vis{background:#dc2626}.d-ans{background:#16a34a}.d-rev{background:#9333ea}.d-ar{background:#9333ea;box-shadow:inset 0 -4px 0 #22c55e}
+.chk-row{display:flex;gap:10px;align-items:flex-start;background:var(--card);border:1.5px solid var(--bd);border-radius:12px;padding:12px;margin-bottom:14px;font-size:13px;cursor:pointer}
+.chk-row input{width:19px;height:19px;margin-top:1px;accent-color:#2563eb;flex-shrink:0}
+.resume-note{background:rgba(245,158,11,.14);border:1px solid var(--amb);color:var(--amb);padding:10px 12px;border-radius:10px;font-size:12.5px;font-weight:600;margin-bottom:12px}
+
+/* Exam Topbar & Controls */
+#examView{padding-bottom:82px}
+.top{position:sticky;top:0;z-index:20;background:var(--card);padding:9px 12px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--bd);gap:8px}
+.tleft{min-width:0;flex:1}
+.etitle{font-size:13.5px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ebrand{font-size:10px;color:var(--pri);font-weight:700;letter-spacing:.3px}
+.tright{display:flex;gap:6px;align-items:center}
+.timer{background:var(--bg);color:var(--pri);font-weight:800;padding:5px 9px;border-radius:8px;font-size:13.5px;border:1px solid var(--bd);font-variant-numeric:tabular-nums}
 .timer.low{color:#f87171;border-color:#ef4444;animation:pulse 1s infinite}
-@keyframes pulse{50%{opacity:.6}}
-.subbar{background:#162032;padding:7px 14px;font-size:11px;color:#94a3b8;display:flex;justify-content:space-between;border-bottom:1px solid #1e293b}
-.pal{display:flex;gap:6px;overflow-x:auto;padding:10px 14px;background:#0f172a;border-bottom:1px solid #1e293b}
-.pbtn{min-width:34px;height:34px;border-radius:8px;border:1px solid #334155;background:#1e293b;color:#cbd5e1;font-weight:700;font-size:13px;cursor:pointer}
-.pbtn.cur{outline:2px solid #38bdf8;outline-offset:1px}
-.pbtn.ans{background:#16a34a;color:#fff;border-color:#16a34a}
-.pbtn.rev{background:#9333ea;color:#fff;border-color:#9333ea}
-.pbtn.vis{background:#dc2626;color:#fff;border-color:#dc2626}
-.card{padding:16px 14px;flex:1}
-.qmeta{font-size:12px;color:#38bdf8;font-weight:700;margin-bottom:8px;display:flex;justify-content:space-between}
-.qtxt{font-size:16px;line-height:1.5;font-weight:600;margin-bottom:16px;color:#f8fafc}
-.opt{background:#1e293b;border:1.5px solid #334155;border-radius:12px;padding:12px 14px;margin-bottom:10px;display:flex;gap:10px;align-items:flex-start;cursor:pointer;transition:.15s}
-.opt.sel{background:#1d4ed8;border-color:#60a5fa;color:#fff}
-.okey{font-weight:800;min-width:22px;color:#93c5fd}
+@keyframes pulse{50%{opacity:.55}}
+.prog{height:3px;background:var(--card2);width:100%}
+.prog-fill{height:100%;background:linear-gradient(90deg,#38bdf8,#22c55e);width:0%;transition:width .25s}
+
+.toolbar{background:var(--card);padding:6px 12px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--bd);font-size:11.5px;color:var(--sub);gap:6px}
+.tbtns{display:flex;gap:5px;align-items:center}
+.ibtn{background:var(--card2);color:var(--tx);border:1px solid var(--bd);border-radius:7px;padding:4px 8px;font-size:11.5px;font-weight:700;cursor:pointer}
+.wbadge{background:rgba(245,158,11,.18);color:var(--amb);border:1px solid var(--amb);padding:3px 7px;border-radius:7px;font-weight:800;font-size:11px}
+
+/* Quick Palette Strip */
+.pal{display:flex;gap:6px;overflow-x:auto;padding:9px 12px;background:var(--bg);border-bottom:1px solid var(--bd);scrollbar-width:none}
+.pal::-webkit-scrollbar{display:none}
+.pbtn{min-width:34px;height:34px;border-radius:8px;border:1px solid var(--bd);background:var(--card);color:var(--tx);font-weight:800;font-size:12.5px;cursor:pointer;position:relative;flex-shrink:0}
+.pbtn.cur{outline:2.5px solid var(--pri);outline-offset:1px}
+.pbtn.ans{background:var(--grn);color:#fff;border-color:var(--grn)}
+.pbtn.rev{background:var(--purp);color:#fff;border-color:var(--purp)}
+.pbtn.ansrev{background:var(--purp);color:#fff;border-color:var(--purp);box-shadow:inset 0 -4px 0 #4ade80}
+.pbtn.vis{background:var(--red);color:#fff;border-color:var(--red)}
+
+/* Question Card */
+.card{padding:14px 14px 10px;flex:1;max-width:720px;margin:0 auto;width:100%}
+.qmeta{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;font-size:12px;color:var(--pri);font-weight:700;gap:8px}
+.qchip{background:var(--card);border:1px solid var(--bd);padding:3px 8px;border-radius:99px;font-size:11px;color:var(--sub)}
+.qtxt{font-size:var(--qfs);line-height:1.55;font-weight:600;margin-bottom:16px;user-select:none}
+.opt{background:var(--card);border:1.5px solid var(--bd);border-radius:12px;padding:12px 13px;margin-bottom:10px;display:flex;gap:10px;align-items:flex-start;cursor:pointer;font-size:calc(var(--qfs) - 1px);line-height:1.45;transition:.12s}
+.opt.sel{background:var(--blue);border-color:#60a5fa;color:#fff}
+.okey{font-weight:800;min-width:22px;color:var(--pri)}
 .opt.sel .okey{color:#fff}
-.foot{position:fixed;bottom:0;left:0;right:0;background:#1e293b;padding:10px 12px;border-top:1px solid #334155;display:grid;grid-template-columns:1fr 1fr 1fr 1.3fr;gap:8px}
-.btn{border:none;border-radius:10px;padding:11px 6px;font-weight:700;font-size:12px;cursor:pointer;color:#fff}
-.b-gray{background:#334155}.b-purp{background:#7e22ce}.b-blue{background:#2563eb}.b-green{background:#16a34a}.b-red{background:#dc2626}
-.res{padding:16px 14px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}
-.stat{background:#1e293b;border:1px solid #334155;border-radius:12px;padding:12px;text-align:center}
-.stat b{display:block;font-size:20px;margin-top:4px;color:#38bdf8}
-.rev-item{background:#1e293b;border-radius:10px;padding:12px;margin-top:10px;border-left:4px solid #64748b;font-size:13px;line-height:1.45}
-.rev-item.ok{border-left-color:#22c55e}.rev-item.bad{border-left-color:#ef4444}
-.hide{display:none}
+.swipe-hint{text-align:center;font-size:11px;color:var(--sub);margin-top:6px;opacity:.75}
+
+/* Bottom Footer */
+.foot{position:fixed;bottom:0;left:0;right:0;z-index:20;background:var(--card);padding:9px 10px;border-top:1px solid var(--bd);display:grid;grid-template-columns:.85fr .95fr .85fr 1.35fr;gap:7px}
+.foot .btn{padding:11px 4px;font-size:12px}
+
+/* Slide-up Grid Drawer */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.62);z-index:40;display:flex;align-items:flex-end;justify-content:center}
+.drawer{background:var(--card);width:100%;max-width:600px;max-height:78vh;border-radius:18px 18px 0 0;padding:16px 14px 20px;overflow-y:auto;border-top:2px solid var(--pri)}
+.dhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.dstats{display:grid;grid-template-columns:repeat(2,1fr);gap:7px;margin-bottom:12px;font-size:12px}
+.dstat{background:var(--bg);border:1px solid var(--bd);border-radius:8px;padding:7px 9px;display:flex;justify-content:space-between;font-weight:700}
+.dgrid{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-bottom:14px}
+.dgrid .pbtn{width:100%;height:40px}
+
+/* Scorecard & Analytics */
+.res{padding:16px 14px 30px;max-width:680px;margin:0 auto;width:100%}
+.hero{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:16px;display:flex;gap:14px;align-items:center;margin-bottom:12px}
+.ring-wrap{position:relative;width:104px;height:104px;flex-shrink:0}
+.ring-txt{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.ring-txt b{font-size:20px;color:var(--pri)}
+.ring-txt small{font-size:10px;color:var(--sub);font-weight:700}
+.hinfo h2{font-size:17px;margin-bottom:4px}
+.badges{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.pill{font-size:11px;font-weight:800;padding:4px 8px;border-radius:99px}
+.p-grn{background:rgba(22,163,74,.2);color:#4ade80;border:1px solid #22c55e}
+.p-red{background:rgba(220,38,38,.2);color:#f87171;border:1px solid #ef4444}
+.p-blu{background:rgba(56,189,248,.18);color:var(--pri);border:1px solid var(--pri)}
+.p-amb{background:rgba(245,158,11,.18);color:var(--amb);border:1px solid var(--amb)}
+
+.sgrid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:12px}
+.sbox{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:11px;text-align:center;font-size:11.5px;color:var(--sub)}
+.sbox b{display:block;font-size:18px;color:var(--tx);margin-top:3px}
+
+.ftabs{display:flex;gap:6px;overflow-x:auto;margin:12px 0 8px}
+.ftab{background:var(--card);color:var(--sub);border:1px solid var(--bd);border-radius:99px;padding:6px 12px;font-size:12px;font-weight:700;cursor:pointer;flex-shrink:0}
+.ftab.act{background:var(--blue);color:#fff;border-color:var(--blue)}
+.ritem{background:var(--card);border:1px solid var(--bd);border-left:4px solid #64748b;border-radius:11px;padding:12px;margin-bottom:9px;font-size:13px;line-height:1.45}
+.ritem.ok{border-left-color:#22c55e}.ritem.bad{border-left-color:#ef4444}
+.rhead{display:flex;justify-content:space-between;font-size:11px;color:var(--sub);margin-bottom:5px;font-weight:700}
 </style>
 </head>
 <body>
-<div id="examView">
-  <div class="top">
-    <div class="title" id="eTitle">SSC / Railway CBT</div>
-    <div style="display:flex;gap:8px;align-items:center">
-      <div class="timer" id="timer">05:00</div>
-      <button class="btn b-red" style="padding:6px 10px" onclick="confirmSubmit()">Submit</button>
+<div id="toast"></div>
+
+<!-- 1. PRE-EXAM INSTRUCTIONS SCREEN -->
+<div id="instView" class="inst-wrap">
+  <div class="brand-bar">
+    <small>Anant Singh CBT Portal • Pro 2.0</small>
+    <h1 id="iTitle">SSC &amp; Railway CBT Mock</h1>
+    <div class="meta-row">
+      <div class="mbox">Questions<b id="iCount">5</b></div>
+      <div class="mbox">Duration<b id="iMins">3 min</b></div>
+      <div class="mbox">Marking<b>+2 / -0.5</b></div>
     </div>
   </div>
-  <div class="subbar">
-    <span>Marking: <b>+2 / -0.5</b></span>
-    <span>🟢Ans 🔴Skip 🟣Review</span>
+
+  <div id="resumeNote" class="resume-note hide">🔄 Aapka pichhla adha exam mila hai — Start dabate hi wahin se resume hoga!</div>
+
+  <div class="ibox">
+    <h3>📋 Exam Instructions (TCS iON Format)</h3>
+    <ul>
+      <li>Har sahi jawab par <b>+2 marks</b> aur har galat jawab par <b>-0.5 negative marking</b> hogi. Skipped sawal par 0 marks.</li>
+      <li><b>Left / Right Swipe</b> ya <b>Grid Button</b> se kisi bhi sawal par turant ja sakte hain.</li>
+      <li><b>Anti-Cheat Monitor (Warning Mode):</b> Exam ke dauran app/tab switch karne par warning count record hogi (exam auto-submit nahi hoga).</li>
+      <li>Exam ke baad <b>Save Score &amp; Claim Quiz Points</b> zaroor dabayein taaki points bot mein jud sakein.</li>
+    </ul>
+    <div class="legend">
+      <div class="leg"><span class="dot d-ans">1</span> Answered</div>
+      <div class="leg"><span class="dot d-vis">2</span> Not Answered</div>
+      <div class="leg"><span class="dot d-rev">3</span> Marked Review</div>
+      <div class="leg"><span class="dot d-ar">4</span> Ans + Review</div>
+      <div class="leg"><span class="dot d-nv">5</span> Not Visited</div>
+    </div>
   </div>
+
+  <label class="chk-row">
+    <input type="checkbox" id="readyChk" onchange="document.getElementById('startBtn').disabled=!this.checked">
+    <span>Maine sabhi instructions padh liye hain aur main <b>CBT Mock Test</b> shuru karne ke liye taiyar hoon.</span>
+  </label>
+
+  <button id="startBtn" class="btn b-grn" style="width:100%;padding:14px;font-size:15px" disabled onclick="beginExam()">🚀 Start CBT Exam</button>
+</div>
+
+<!-- 2. LIVE CBT EXAM INTERFACE -->
+<div id="examView" class="hide">
+  <div class="top">
+    <div class="tleft">
+      <div class="ebrand">ANANT SINGH CBT PORTAL</div>
+      <div class="etitle" id="eTitle">CBT Exam</div>
+    </div>
+    <div class="tright">
+      <div class="timer" id="timer">05:00</div>
+      <button class="btn b-red" style="padding:6px 10px;font-size:12px" onclick="confirmSubmit()">Submit</button>
+    </div>
+  </div>
+  <div class="prog"><div class="prog-fill" id="progFill"></div></div>
+
+  <div class="toolbar">
+    <div class="tbtns">
+      <button class="ibtn" onclick="openDrawer()">▦ Grid</button>
+      <button class="ibtn" onclick="zoomFont(-1)">A-</button>
+      <button class="ibtn" onclick="zoomFont(1)">A+</button>
+      <button class="ibtn" id="themeBtn" onclick="toggleTheme()">☀️</button>
+    </div>
+    <span id="warnBadge" class="wbadge hide">⚠️ 0</span>
+  </div>
+
   <div class="pal" id="pal"></div>
-  <div class="card">
-    <div class="qmeta"><span id="qNum">Question 1/5</span><span id="qStatus">Not Answered</span></div>
-    <div class="qtxt" id="qTxt">Loading exam...</div>
+
+  <div class="card" id="swipeZone">
+    <div class="qmeta">
+      <span id="qNum">Q 1 / 5</span>
+      <span class="qchip" id="qChip">+2 / -0.5 • ⏱ 0s</span>
+    </div>
+    <div class="qtxt" id="qTxt">Loading...</div>
     <div id="opts"></div>
+    <div class="swipe-hint">👈 Swipe left/right to switch questions 👉</div>
   </div>
+
   <div class="foot">
     <button class="btn b-gray" onclick="clearAns()">Clear</button>
-    <button class="btn b-purp" onclick="toggleRev()">Review</button>
+    <button class="btn b-purp" id="revBtn" onclick="toggleRev()">Review</button>
     <button class="btn b-gray" onclick="move(-1)">Prev</button>
     <button class="btn b-blue" id="nextBtn" onclick="move(1)">Save &amp; Next</button>
   </div>
 </div>
 
+<!-- SLIDE-UP QUESTION GRID DRAWER -->
+<div id="drawerBg" class="overlay hide" onclick="if(event.target===this)closeDrawer()">
+  <div class="drawer">
+    <div class="dhead">
+      <h3 style="font-size:15px">▦ Question Palette &amp; Summary</h3>
+      <button class="ibtn" onclick="closeDrawer()">✕ Close</button>
+    </div>
+    <div class="dstats" id="dStats"></div>
+    <div class="dgrid" id="dGrid"></div>
+    <button class="btn b-red" style="width:100%" onclick="closeDrawer();confirmSubmit()">Submit Exam Now</button>
+  </div>
+</div>
+
+<!-- 3. PRO ANALYTICS SCORECARD -->
 <div id="resView" class="res hide">
-  <h2 style="font-size:19px;margin-bottom:6px">📊 CBT Exam Scorecard</h2>
-  <p style="font-size:12px;color:#94a3b8" id="resSub"></p>
-  <div class="grid" id="resGrid"></div>
-  <button class="btn b-green" style="width:100%;padding:14px;font-size:15px;margin-bottom:14px" onclick="syncBot()">💾 Save Score &amp; Claim Quiz Points</button>
-  <h3 style="font-size:15px;margin-bottom:6px">📝 Detailed Answer Review</h3>
+  <div class="hero">
+    <div class="ring-wrap">
+      <svg width="104" height="104" viewBox="0 0 104 104">
+        <circle cx="52" cy="52" r="42" fill="none" stroke="var(--card2)" stroke-width="11"/>
+        <circle id="ringBad" cx="52" cy="52" r="42" fill="none" stroke="#ef4444" stroke-width="11" stroke-dasharray="0 264" transform="rotate(-90 52 52)"/>
+        <circle id="ringOk" cx="52" cy="52" r="42" fill="none" stroke="#22c55e" stroke-width="11" stroke-dasharray="0 264" transform="rotate(-90 52 52)"/>
+      </svg>
+      <div class="ring-txt"><b id="ringPct">0%</b><small>ACCURACY</small></div>
+    </div>
+    <div class="hinfo">
+      <small style="color:var(--pri);font-weight:800;font-size:10.5px">ANANT SINGH CBT SCORECARD</small>
+      <h2 id="resTitle">Exam Complete</h2>
+      <div class="badges" id="resBadges"></div>
+    </div>
+  </div>
+
+  <div class="sgrid" id="resGrid"></div>
+
+  <button class="btn b-grn" style="width:100%;padding:14px;font-size:15px;margin-bottom:14px" onclick="syncBot()">💾 Save Score &amp; Claim Quiz Points</button>
+
+  <h3 style="font-size:15px">📝 Detailed Answer &amp; Time Review</h3>
+  <div class="ftabs" id="fTabs"></div>
   <div id="revList"></div>
 </div>
 
@@ -91,7 +269,34 @@ const FALLBACK = {
   ]
 };
 
-let exam = FALLBACK, cur = 0, ans = [], rev = [], vis = [], totalSec = 180, leftSec = 180, iv = null, resultPayload = null;
+let exam = FALLBACK, cur = 0, ans = [], rev = [], vis = [], qSec = [];
+let totalSec = 180, leftSec = 180, iv = null, started = false, submitted = false;
+let warns = 0, lastWarnTs = 0, fontPx = 16, resultPayload = null, revFilter = "all", mainBtnBound = false;
+
+function haptic(type) {
+  try {
+    if (!tg || !tg.HapticFeedback) return;
+    if (type === "sel") tg.HapticFeedback.selectionChanged();
+    else if (type === "warn") tg.HapticFeedback.notificationOccurred("warning");
+    else if (type === "ok") tg.HapticFeedback.notificationOccurred("success");
+    else tg.HapticFeedback.impactOccurred("light");
+  } catch (e) {}
+}
+
+function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+function lsDel(k) { try { localStorage.removeItem(k); } catch (e) {} }
+function esc(s) { return String(s).replace(/[&<>"']/g, m => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[m])); }
+function fmtT(s) { return `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`; }
+
+let toastTimer = null;
+function showToast(msg) {
+  const el = document.getElementById("toast");
+  el.textContent = msg;
+  el.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove("show"), 3200);
+}
 
 async function decodeHash() {
   try {
@@ -99,79 +304,192 @@ async function decodeHash() {
     if (!m) return null;
     let b64 = m[1].replace(/-/g, "+").replace(/_/g, "/");
     while (b64.length % 4) b64 += "=";
-    const bin = atob(b64);
-    const bytes = Uint8Array.from(bin, c => c.charCodeAt(0));
+    const bytes = Uint8Array.from(atob(b64), c => c.charCodeAt(0));
     const ds = new DecompressionStream("deflate");
     const w = ds.writable.getWriter();
     w.write(bytes); w.close();
-    const txt = await new Response(ds.readable).text();
-    const parsed = JSON.parse(txt);
+    const parsed = JSON.parse(await new Response(ds.readable).text());
     if (parsed && Array.isArray(parsed.q) && parsed.q.length) return parsed;
   } catch (e) {}
   return null;
 }
 
+function saveState() {
+  if (!started || submitted) return;
+  lsSet("cbt_" + exam.id, JSON.stringify({ cur, ans, rev, vis, qSec, leftSec, warns }));
+}
+
+function loadSavedState() {
+  const raw = lsGet("cbt_" + exam.id);
+  if (!raw) return false;
+  try {
+    const s = JSON.parse(raw);
+    if (Array.isArray(s.ans) && s.ans.length === exam.q.length && s.leftSec > 5) {
+      cur = Math.min(exam.q.length - 1, Math.max(0, s.cur || 0));
+      ans = s.ans; rev = s.rev; vis = s.vis;
+      qSec = Array.isArray(s.qSec) && s.qSec.length === exam.q.length ? s.qSec : Array(exam.q.length).fill(0);
+      leftSec = s.leftSec; warns = s.warns || 0;
+      return true;
+    }
+  } catch (e) {}
+  return false;
+}
+
+function zoomFont(d) {
+  fontPx = Math.max(13, Math.min(22, fontPx + d));
+  document.documentElement.style.setProperty("--qfs", fontPx + "px");
+  lsSet("cbt_fs", String(fontPx));
+  haptic("tap");
+}
+
+function toggleTheme() {
+  const isLight = document.body.classList.toggle("light");
+  document.getElementById("themeBtn").textContent = isLight ? "🌙" : "☀️";
+  lsSet("cbt_theme", isLight ? "light" : "dark");
+  haptic("tap");
+}
+
+function stateClass(i) {
+  let cls = "pbtn";
+  if (i === cur) cls += " cur";
+  if (ans[i] !== null && rev[i]) cls += " ansrev";
+  else if (rev[i]) cls += " rev";
+  else if (ans[i] !== null) cls += " ans";
+  else if (vis[i]) cls += " vis";
+  return cls;
+}
+
 function renderPal() {
-  const el = document.getElementById("pal");
-  el.innerHTML = exam.q.map((_, i) => {
-    let cls = "pbtn";
-    if (i === cur) cls += " cur";
-    if (rev[i]) cls += " rev";
-    else if (ans[i] !== null) cls += " ans";
-    else if (vis[i]) cls += " vis";
-    return `<button class="${cls}" onclick="jump(${i})">${i+1}</button>`;
-  }).join("");
+  const html = exam.q.map((_, i) => `<button class="${stateClass(i)}" onclick="jump(${i})">${i + 1}</button>`).join("");
+  document.getElementById("pal").innerHTML = html;
+  const done = ans.filter(x => x !== null).length;
+  document.getElementById("progFill").style.width = `${Math.round((done * 100) / exam.q.length)}%`;
+  const curBtn = document.querySelector("#pal .pbtn.cur");
+  if (curBtn) curBtn.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
 }
 
 function renderQ() {
   vis[cur] = true;
   const q = exam.q[cur], labels = ["A", "B", "C", "D"];
-  document.getElementById("qNum").textContent = `Question ${cur+1} / ${exam.q.length}`;
-  document.getElementById("qStatus").textContent = rev[cur] ? "🟣 Marked for Review" : (ans[cur] !== null ? "🟢 Answered" : "⚪ Not Answered");
+  document.getElementById("qNum").textContent = `Question ${cur + 1} / ${exam.q.length}`;
+  document.getElementById("qChip").textContent = `+2 / -0.5 • ⏱ ${qSec[cur]}s`;
   document.getElementById("qTxt").textContent = q[0];
   document.getElementById("opts").innerHTML = q[1].map((o, i) =>
-    `<div class="opt ${ans[cur]===i?'sel':''}" onclick="pick(${i})"><span class="okey">${labels[i]})</span><span>${esc(o)}</span></div>`
+    `<div class="opt ${ans[cur] === i ? "sel" : ""}" onclick="pick(${i})"><span class="okey">${labels[i]})</span><span>${esc(o)}</span></div>`
   ).join("");
+  document.getElementById("revBtn").textContent = rev[cur] ? "Unmark" : "Review";
   document.getElementById("nextBtn").textContent = cur === exam.q.length - 1 ? "Submit Exam" : "Save & Next";
+  updateWarnBadge();
   renderPal();
+  saveState();
 }
 
-function esc(s) { return String(s).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
-function pick(i) { ans[cur] = i; renderQ(); }
-function clearAns() { ans[cur] = null; rev[cur] = false; renderQ(); }
-function toggleRev() { rev[cur] = !rev[cur]; renderQ(); }
-function jump(i) { cur = i; renderQ(); }
+function updateWarnBadge() {
+  const b = document.getElementById("warnBadge");
+  if (warns > 0) { b.textContent = `⚠️ Switch: ${warns}`; b.classList.remove("hide"); }
+  else b.classList.add("hide");
+}
+
+function pick(i) { ans[cur] = i; haptic("sel"); renderQ(); }
+function clearAns() { ans[cur] = null; rev[cur] = false; haptic("tap"); renderQ(); }
+function toggleRev() { rev[cur] = !rev[cur]; haptic("tap"); renderQ(); }
+function jump(i) { cur = i; closeDrawer(); haptic("tap"); renderQ(); }
 function move(d) {
   if (d === 1 && cur === exam.q.length - 1) return confirmSubmit();
   cur = Math.max(0, Math.min(exam.q.length - 1, cur + d));
+  haptic("tap"); renderQ();
+}
+
+function openDrawer() {
+  let cAns = 0, cVis = 0, cRev = 0, cNv = 0;
+  exam.q.forEach((_, i) => {
+    if (ans[i] !== null) cAns++;
+    else if (rev[i]) cRev++;
+    else if (vis[i]) cVis++;
+    else cNv++;
+  });
+  document.getElementById("dStats").innerHTML = `
+    <div class="dstat"><span>🟢 Answered</span><span>${cAns}</span></div>
+    <div class="dstat"><span>🔴 Skipped</span><span>${cVis}</span></div>
+    <div class="dstat"><span>🟣 Review</span><span>${rev.filter(Boolean).length}</span></div>
+    <div class="dstat"><span>⚪ Not Visited</span><span>${cNv}</span></div>
+  `;
+  document.getElementById("dGrid").innerHTML = exam.q.map((_, i) => `<button class="${stateClass(i)}" onclick="jump(${i})">${i + 1}</button>`).join("");
+  document.getElementById("drawerBg").classList.remove("hide");
+  haptic("tap");
+}
+function closeDrawer() { document.getElementById("drawerBg").classList.add("hide"); }
+
+function beginExam() {
+  started = true;
+  document.getElementById("instView").classList.add("hide");
+  document.getElementById("examView").classList.remove("hide");
+  document.getElementById("eTitle").textContent = exam.t || "CBT Exam";
+  haptic("ok");
   renderQ();
+  startTimer();
 }
 
 function startTimer() {
   const tEl = document.getElementById("timer");
   const draw = () => {
-    const mm = String(Math.floor(leftSec / 60)).padStart(2, "0");
-    const ss = String(leftSec % 60).padStart(2, "0");
-    tEl.textContent = `${mm}:${ss}`;
+    tEl.textContent = fmtT(leftSec);
     tEl.classList.toggle("low", leftSec <= 45);
   };
   draw();
+  clearInterval(iv);
   iv = setInterval(() => {
+    if (submitted) return clearInterval(iv);
     leftSec--;
+    qSec[cur] = (qSec[cur] || 0) + 1;
+    document.getElementById("qChip").textContent = `+2 / -0.5 • ⏱ ${qSec[cur]}s`;
     draw();
-    if (leftSec <= 0) { clearInterval(iv); submitExam(); }
+    if (leftSec % 5 === 0) saveState();
+    if (leftSec <= 0) { clearInterval(iv); showToast("⏱ Time Up! Auto-submitting exam..."); submitExam(); }
   }, 1000);
 }
 
+// Anti-Cheat Warning-Only Monitor (Never Auto-Submits)
+function triggerTabWarning() {
+  if (!started || submitted) return;
+  const now = Date.now();
+  if (now - lastWarnTs < 2500) return;
+  lastWarnTs = now;
+  warns++;
+  updateWarnBadge();
+  saveState();
+  haptic("warn");
+  showToast(`⚠️ Anti-Cheat Warning #${warns}: Exam ke beech tab/app switch mat karein!`);
+}
+document.addEventListener("visibilitychange", () => { if (document.hidden) triggerTabWarning(); });
+window.addEventListener("blur", () => { setTimeout(() => { if (!document.hasFocus()) triggerTabWarning(); }, 250); });
+
+// Swipe Gesture Support
+let sx = 0, sy = 0;
+const sz = document.getElementById("swipeZone");
+sz.addEventListener("touchstart", e => { sx = e.changedTouches[0].screenX; sy = e.changedTouches[0].screenY; }, { passive: true });
+sz.addEventListener("touchend", e => {
+  const dx = e.changedTouches[0].screenX - sx, dy = e.changedTouches[0].screenY - sy;
+  if (Math.abs(dx) > 58 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+    if (dx < 0 && cur < exam.q.length - 1) move(1);
+    else if (dx > 0 && cur > 0) move(-1);
+  }
+}, { passive: true });
+
 function confirmSubmit() {
   const left = ans.filter(x => x === null).length;
-  const msg = left ? `${left} questions skipped hain. Kya exam submit karein?` : "Exam submit karke result dekhein?";
+  const msg = left ? `${left} questions abhi skipped hain. Kya exam submit karein?` : "Exam submit karke Pro Scorecard dekhein?";
   if (tg && tg.showConfirm) tg.showConfirm(msg, ok => { if (ok) submitExam(); });
   else if (confirm(msg)) submitExam();
 }
 
 function submitExam() {
+  if (submitted) return;
+  submitted = true;
   clearInterval(iv);
+  lsDel("cbt_" + exam.id);
+  haptic("ok");
+
   let ok = 0, bad = 0, skip = 0;
   exam.q.forEach((q, i) => {
     if (ans[i] === null) skip++;
@@ -180,34 +498,84 @@ function submitExam() {
   });
   const marks = +(ok * 2 - bad * 0.5).toFixed(2);
   const maxM = exam.q.length * 2;
+  const pct = maxM > 0 ? Math.max(0, Math.round((marks * 100) / maxM)) : 0;
   const acc = (ok + bad) ? Math.round((ok * 100) / (ok + bad)) : 0;
   const used = Math.max(1, totalSec - leftSec);
+  const avgSec = Math.round(used / exam.q.length);
+  const maxQIdx = qSec.reduce((bi, v, i, arr) => (v > arr[bi] ? i : bi), 0);
+  const grade = pct >= 90 ? "S" : (pct >= 75 ? "A+" : (pct >= 60 ? "A" : (pct >= 45 ? "B" : "Needs Work")));
+  const qualified = pct >= 60;
+
   resultPayload = { id: exam.id, t: exam.t, n: exam.q.length, ok, bad, skip, m: marks, sec: used };
 
   document.getElementById("examView").classList.add("hide");
   document.getElementById("resView").classList.remove("hide");
-  document.getElementById("resSub").textContent = `${exam.t} • Time: ${Math.floor(used/60)}m ${used%60}s`;
-  document.getElementById("resGrid").innerHTML = `
-    <div class="stat">Final Marks<b>${marks} / ${maxM}</b></div>
-    <div class="stat">Accuracy<b>${acc}%</b></div>
-    <div class="stat">Right / Wrong<b>✅ ${ok} | ❌ ${bad}</b></div>
-    <div class="stat">Skipped<b>⏭️ ${skip}</b></div>
-  `;
-  const labels = ["A", "B", "C", "D"];
-  document.getElementById("revList").innerHTML = exam.q.map((q, i) => {
-    const isOk = ans[i] === q[2], isSkip = ans[i] === null;
-    const cls = isSkip ? "" : (isOk ? "ok" : "bad");
-    const your = isSkip ? "Skipped" : `${labels[ans[i]]}) ${esc(q[1][ans[i]])}`;
-    const right = `${labels[q[2]]}) ${esc(q[1][q[2]])}`;
-    const exp = q[3] ? `<div style="color:#94a3b8;margin-top:4px">💡 ${esc(q[3])}</div>` : "";
-    return `<div class="rev-item ${cls}"><b>Q${i+1}: ${esc(q[0])}</b><div style="margin-top:4px">Aapka: <b>${your}</b><br>Sahi: <b style="color:#4ade80">${right}</b></div>${exp}</div>`;
-  }).join("");
+  document.getElementById("resTitle").textContent = exam.t;
+  document.getElementById("ringPct").textContent = acc + "%";
 
+  const C = 2 * Math.PI * 42;
+  const okLen = (ok / exam.q.length) * C;
+  const badLen = (bad / exam.q.length) * C;
+  document.getElementById("ringOk").setAttribute("stroke-dasharray", `${okLen.toFixed(1)} ${C.toFixed(1)}`);
+  const rb = document.getElementById("ringBad");
+  rb.setAttribute("stroke-dasharray", `${badLen.toFixed(1)} ${C.toFixed(1)}`);
+  rb.setAttribute("stroke-dashoffset", `-${okLen.toFixed(1)}`);
+
+  const warnPill = warns === 0
+    ? `<span class="pill p-grn">🛡️ Clean Attempt</span>`
+    : `<span class="pill p-amb">⚠️ ${warns} Tab Warning${warns > 1 ? "s" : ""}</span>`;
+  document.getElementById("resBadges").innerHTML = `
+    <span class="pill ${qualified ? "p-grn" : "p-red"}">${qualified ? "✅ Qualified" : "📈 Keep Practicing"}</span>
+    <span class="pill p-blu">🏅 Grade: ${grade}</span>
+    ${warnPill}
+  `;
+
+  document.getElementById("resGrid").innerHTML = `
+    <div class="sbox">Final Marks<b>${marks} / ${maxM}</b></div>
+    <div class="sbox">Right / Wrong / Skip<b>✅${ok} ❌${bad} ⏭️${skip}</b></div>
+    <div class="sbox">Total / Avg Time<b>${fmtT(used)} (${avgSec}s/Q)</b></div>
+    <div class="sbox">Slowest Question<b>Q${maxQIdx + 1} (${qSec[maxQIdx]}s)</b></div>
+  `;
+
+  renderReview("all");
   if (tg && tg.MainButton) {
     tg.MainButton.setText("💾 Save Score & Claim Points");
-    tg.MainButton.onClick(syncBot);
+    if (!mainBtnBound) { tg.MainButton.onClick(syncBot); mainBtnBound = true; }
     tg.MainButton.show();
   }
+}
+
+function renderReview(filter) {
+  revFilter = filter;
+  const counts = {
+    all: exam.q.length,
+    bad: exam.q.filter((q, i) => ans[i] !== null && ans[i] !== q[2]).length,
+    ok: exam.q.filter((q, i) => ans[i] === q[2]).length,
+    skip: exam.q.filter((_, i) => ans[i] === null).length,
+  };
+  const tabs = [["all", `All (${counts.all})`], ["bad", `❌ Wrong (${counts.bad})`], ["ok", `✅ Right (${counts.ok})`], ["skip", `⏭️ Skip (${counts.skip})`]];
+  document.getElementById("fTabs").innerHTML = tabs.map(([k, lbl]) =>
+    `<button class="ftab ${revFilter === k ? "act" : ""}" onclick="renderReview('${k}')">${lbl}</button>`
+  ).join("");
+
+  const labels = ["A", "B", "C", "D"];
+  const items = exam.q.map((q, i) => {
+    const isSkip = ans[i] === null, isOk = ans[i] === q[2];
+    const kind = isSkip ? "skip" : (isOk ? "ok" : "bad");
+    if (revFilter !== "all" && revFilter !== kind) return "";
+    const your = isSkip ? "Skipped" : `${labels[ans[i]]}) ${esc(q[1][ans[i]])}`;
+    const right = `${labels[q[2]]}) ${esc(q[1][q[2]])}`;
+    const markTxt = isSkip ? "0" : (isOk ? "+2" : "-0.5");
+    const exp = q[3] ? `<div style="color:var(--sub);margin-top:6px;padding-top:6px;border-top:1px dashed var(--bd)">💡 ${esc(q[3])}</div>` : "";
+    return `<div class="ritem ${kind === "skip" ? "" : kind}">
+      <div class="rhead"><span>Q${i + 1} • ${markTxt} marks</span><span>⏱ ${qSec[i]}s</span></div>
+      <b>${esc(q[0])}</b>
+      <div style="margin-top:6px">Aapka: <b>${your}</b><br>Sahi: <b style="color:#22c55e">${right}</b></div>
+      ${exp}
+    </div>`;
+  }).filter(Boolean);
+
+  document.getElementById("revList").innerHTML = items.length ? items.join("") : `<div class="ritem" style="text-align:center;color:var(--sub)">Is category mein koi question nahi hai.</div>`;
 }
 
 function syncBot() {
@@ -215,20 +583,39 @@ function syncBot() {
   if (tg && tg.sendData) {
     tg.sendData(JSON.stringify(resultPayload));
   } else {
-    alert("Telegram app ke andar open karne par score automatic bot mein save hoga!\nMarks: " + resultPayload.m);
+    alert(`Telegram app ke andar open karne par score auto-save hoga!\nMarks: ${resultPayload.m} | Warnings: ${warns}`);
   }
 }
 
 (async () => {
+  if (lsGet("cbt_theme") === "light") {
+    document.body.classList.add("light");
+    document.getElementById("themeBtn").textContent = "🌙";
+  }
+  const savedFs = parseInt(lsGet("cbt_fs") || "16", 10);
+  if (savedFs >= 13 && savedFs <= 22) {
+    fontPx = savedFs;
+    document.documentElement.style.setProperty("--qfs", fontPx + "px");
+  }
   const custom = await decodeHash();
   if (custom) exam = custom;
-  document.getElementById("eTitle").textContent = exam.t || "CBT Exam";
+
   ans = Array(exam.q.length).fill(null);
   rev = Array(exam.q.length).fill(false);
   vis = Array(exam.q.length).fill(false);
+  qSec = Array(exam.q.length).fill(0);
   totalSec = leftSec = (exam.m || 5) * 60;
-  renderQ();
-  startTimer();
+
+  document.getElementById("iTitle").textContent = exam.t || "CBT Mock Exam";
+  document.getElementById("iCount").textContent = exam.q.length;
+  document.getElementById("iMins").textContent = `${exam.m || 5} min`;
+
+  if (loadSavedState()) {
+    document.getElementById("resumeNote").classList.remove("hide");
+    document.getElementById("readyChk").checked = true;
+    document.getElementById("startBtn").disabled = false;
+    document.getElementById("startBtn").textContent = "🔄 Resume CBT Exam";
+  }
 })();
 </script>
 </body>
