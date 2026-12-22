@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>Anant Singh CBT Portal</title>
+<title>Anant Singh CBT Portal 3.0</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
 :root{
@@ -23,18 +23,21 @@ body{background:var(--bg);color:var(--tx);min-height:100vh;display:flex;flex-dir
 .btn:disabled{opacity:.45;cursor:not-allowed}
 .b-gray{background:#475569}.b-purp{background:#7e22ce}.b-blue{background:#2563eb}.b-grn{background:#16a34a}.b-red{background:#dc2626}.b-amb{background:#d97706}
 
-/* Toast Warning */
+/* Toast & Confetti */
 #toast{position:fixed;top:14px;left:50%;transform:translateX(-50%) translateY(-90px);z-index:99;background:#78350f;color:#fef3c7;border:1.5px solid #f59e0b;padding:10px 14px;border-radius:12px;font-size:12.5px;font-weight:700;max-width:92%;text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.45);transition:transform .28s ease}
 #toast.show{transform:translateX(-50%) translateY(0)}
+#confCv{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:95}
 
 /* Instruction Screen */
-.inst-wrap{padding:18px 14px 28px;max-width:640px;margin:0 auto;width:100%}
-.brand-bar{background:linear-gradient(135deg,#1e3a8a,#0f172a);border:1px solid #38bdf8;border-radius:16px;padding:16px;margin-bottom:14px;color:#fff}
+.inst-wrap{padding:16px 14px 28px;max-width:640px;margin:0 auto;width:100%}
+.brand-bar{background:linear-gradient(135deg,#1e3a8a,#0f172a);border:1px solid #38bdf8;border-radius:16px;padding:16px;margin-bottom:12px;color:#fff}
 .brand-bar small{color:#38bdf8;font-weight:800;letter-spacing:.6px;font-size:11px;text-transform:uppercase}
 .brand-bar h1{font-size:20px;margin-top:4px;line-height:1.3}
 .meta-row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
 .mbox{background:rgba(15,23,42,.65);border:1px solid rgba(148,163,184,.25);border-radius:10px;padding:8px;text-align:center;font-size:11px;color:#cbd5e1}
 .mbox b{display:block;font-size:15px;color:#fff;margin-top:2px}
+.quick-links{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.qlink{background:var(--card);border:1px solid var(--bd);color:var(--tx);border-radius:11px;padding:10px 8px;font-size:12.5px;font-weight:700;cursor:pointer;text-align:center}
 .ibox{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:14px;margin-bottom:12px;font-size:13px;line-height:1.55}
 .ibox h3{font-size:14px;margin-bottom:8px;color:var(--pri)}
 .ibox ul{padding-left:18px;color:var(--sub)}
@@ -47,7 +50,7 @@ body{background:var(--bg);color:var(--tx);min-height:100vh;display:flex;flex-dir
 .chk-row input{width:19px;height:19px;margin-top:1px;accent-color:#2563eb;flex-shrink:0}
 .resume-note{background:rgba(245,158,11,.14);border:1px solid var(--amb);color:var(--amb);padding:10px 12px;border-radius:10px;font-size:12.5px;font-weight:600;margin-bottom:12px}
 
-/* Exam Topbar & Controls */
+/* Exam Topbar & Toolbar */
 #examView{padding-bottom:82px}
 .top{position:sticky;top:0;z-index:20;background:var(--card);padding:9px 12px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--bd);gap:8px}
 .tleft{min-width:0;flex:1}
@@ -60,10 +63,11 @@ body{background:var(--bg);color:var(--tx);min-height:100vh;display:flex;flex-dir
 .prog{height:3px;background:var(--card2);width:100%}
 .prog-fill{height:100%;background:linear-gradient(90deg,#38bdf8,#22c55e);width:0%;transition:width .25s}
 
-.toolbar{background:var(--card);padding:6px 12px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--bd);font-size:11.5px;color:var(--sub);gap:6px}
-.tbtns{display:flex;gap:5px;align-items:center}
-.ibtn{background:var(--card2);color:var(--tx);border:1px solid var(--bd);border-radius:7px;padding:4px 8px;font-size:11.5px;font-weight:700;cursor:pointer}
-.wbadge{background:rgba(245,158,11,.18);color:var(--amb);border:1px solid var(--amb);padding:3px 7px;border-radius:7px;font-weight:800;font-size:11px}
+.toolbar{background:var(--card);padding:6px 10px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--bd);font-size:11.5px;color:var(--sub);gap:6px;overflow-x:auto;scrollbar-width:none}
+.toolbar::-webkit-scrollbar{display:none}
+.tbtns{display:flex;gap:5px;align-items:center;flex-shrink:0}
+.ibtn{background:var(--card2);color:var(--tx);border:1px solid var(--bd);border-radius:7px;padding:4px 8px;font-size:11.5px;font-weight:700;cursor:pointer;white-space:nowrap}
+.wbadge{background:rgba(245,158,11,.18);color:var(--amb);border:1px solid var(--amb);padding:3px 7px;border-radius:7px;font-weight:800;font-size:11px;flex-shrink:0}
 
 /* Quick Palette Strip */
 .pal{display:flex;gap:6px;overflow-x:auto;padding:9px 12px;background:var(--bg);border-bottom:1px solid var(--bd);scrollbar-width:none}
@@ -75,32 +79,49 @@ body{background:var(--bg);color:var(--tx);min-height:100vh;display:flex;flex-dir
 .pbtn.ansrev{background:var(--purp);color:#fff;border-color:var(--purp);box-shadow:inset 0 -4px 0 #4ade80}
 .pbtn.vis{background:var(--red);color:#fff;border-color:var(--red)}
 
-/* Question Card */
+/* Question Card & Option Elimination */
 .card{padding:14px 14px 10px;flex:1;max-width:720px;margin:0 auto;width:100%}
 .qmeta{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;font-size:12px;color:var(--pri);font-weight:700;gap:8px}
 .qchip{background:var(--card);border:1px solid var(--bd);padding:3px 8px;border-radius:99px;font-size:11px;color:var(--sub)}
 .qtxt{font-size:var(--qfs);line-height:1.55;font-weight:600;margin-bottom:16px;user-select:none}
-.opt{background:var(--card);border:1.5px solid var(--bd);border-radius:12px;padding:12px 13px;margin-bottom:10px;display:flex;gap:10px;align-items:flex-start;cursor:pointer;font-size:calc(var(--qfs) - 1px);line-height:1.45;transition:.12s}
+.opt{background:var(--card);border:1.5px solid var(--bd);border-radius:12px;padding:11px 10px 11px 13px;margin-bottom:10px;display:flex;gap:9px;align-items:center;cursor:pointer;font-size:calc(var(--qfs) - 1px);line-height:1.45;transition:.12s}
 .opt.sel{background:var(--blue);border-color:#60a5fa;color:#fff}
-.okey{font-weight:800;min-width:22px;color:var(--pri)}
+.opt.elim{opacity:.48;background:var(--bg);border-style:dashed}
+.opt.elim .otxt{text-decoration:line-through}
+.okey{font-weight:800;min-width:22px;color:var(--pri);align-self:flex-start}
 .opt.sel .okey{color:#fff}
+.otxt{flex:1;min-width:0;word-break:break-word}
+.xbtn{background:var(--card2);color:var(--sub);border:1px solid var(--bd);border-radius:7px;width:27px;height:27px;display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;cursor:pointer;flex-shrink:0}
+.opt.sel .xbtn{background:rgba(255,255,255,.18);color:#fff;border-color:rgba(255,255,255,.35)}
+.opt.elim .xbtn{background:var(--red);color:#fff;border-color:var(--red)}
 .swipe-hint{text-align:center;font-size:11px;color:var(--sub);margin-top:6px;opacity:.75}
 
 /* Bottom Footer */
 .foot{position:fixed;bottom:0;left:0;right:0;z-index:20;background:var(--card);padding:9px 10px;border-top:1px solid var(--bd);display:grid;grid-template-columns:.85fr .95fr .85fr 1.35fr;gap:7px}
 .foot .btn{padding:11px 4px;font-size:12px}
 
-/* Slide-up Grid Drawer */
-.overlay{position:fixed;inset:0;background:rgba(0,0,0,.62);z-index:40;display:flex;align-items:flex-end;justify-content:center}
-.drawer{background:var(--card);width:100%;max-width:600px;max-height:78vh;border-radius:18px 18px 0 0;padding:16px 14px 20px;overflow-y:auto;border-top:2px solid var(--pri)}
-.dhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+/* Slide-up Drawers & Modals */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.64);z-index:40;display:flex;align-items:flex-end;justify-content:center}
+.drawer{background:var(--card);width:100%;max-width:620px;max-height:84vh;border-radius:18px 18px 0 0;padding:15px 14px 20px;overflow-y:auto;border-top:2px solid var(--pri)}
+.dhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:11px;gap:8px}
 .dstats{display:grid;grid-template-columns:repeat(2,1fr);gap:7px;margin-bottom:12px;font-size:12px}
 .dstat{background:var(--bg);border:1px solid var(--bd);border-radius:8px;padding:7px 9px;display:flex;justify-content:space-between;font-weight:700}
-.dgrid{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-bottom:14px}
+.dgrid{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-bottom:12px}
 .dgrid .pbtn{width:100%;height:40px}
 
+/* Rough Pad */
+.rtools{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:9px}
+.rtool{background:var(--card2);color:var(--tx);border:1px solid var(--bd);border-radius:8px;padding:6px 10px;font-size:12px;font-weight:700;cursor:pointer}
+.rtool.act{background:var(--blue);color:#fff;border-color:var(--blue)}
+#roughCv{width:100%;height:52vh;min-height:260px;background:#ffffff;border:2px solid var(--bd);border-radius:12px;touch-action:none;display:block;cursor:crosshair}
+
+/* Question Paper List */
+.qp-item{background:var(--bg);border:1px solid var(--bd);border-radius:10px;padding:11px;margin-bottom:8px;font-size:13px;line-height:1.45;cursor:pointer}
+.qp-item:active{border-color:var(--pri)}
+.qp-tag{font-size:11px;font-weight:800;color:var(--pri);margin-bottom:4px;display:flex;justify-content:space-between}
+
 /* Scorecard & Analytics */
-.res{padding:16px 14px 30px;max-width:680px;margin:0 auto;width:100%}
+.res{padding:16px 14px 32px;max-width:680px;margin:0 auto;width:100%}
 .hero{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:16px;display:flex;gap:14px;align-items:center;margin-bottom:12px}
 .ring-wrap{position:relative;width:104px;height:104px;flex-shrink:0}
 .ring-txt{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
@@ -118,21 +139,37 @@ body{background:var(--bg);color:var(--tx);min-height:100vh;display:flex;flex-dir
 .sbox{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:11px;text-align:center;font-size:11.5px;color:var(--sub)}
 .sbox b{display:block;font-size:18px;color:var(--tx);margin-top:3px}
 
+/* Per-Question Time Bar Graph */
+.tcard{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:13px;margin-bottom:12px}
+.tcard h3{font-size:14px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center}
+.bars{display:flex;align-items:flex-end;gap:8px;height:112px;overflow-x:auto;padding:14px 4px 4px;border-bottom:1px solid var(--bd)}
+.bcol{display:flex;flex-direction:column;align-items:center;min-width:28px;flex:1;height:100%;justify-content:flex-end;gap:3px}
+.bval{font-size:10px;color:var(--sub);font-weight:700}
+.bfill{width:100%;max-width:26px;border-radius:6px 6px 2px 2px;min-height:8px;background:#64748b}
+.bfill.ok{background:#22c55e}.bfill.bad{background:#ef4444}
+.blbl{font-size:10.5px;font-weight:800;color:var(--tx)}
+.trap{margin-top:9px;background:rgba(245,158,11,.14);border:1px solid var(--amb);color:var(--amb);border-radius:9px;padding:8px 10px;font-size:12px;font-weight:700}
+
+/* Review & Starred */
 .ftabs{display:flex;gap:6px;overflow-x:auto;margin:12px 0 8px}
 .ftab{background:var(--card);color:var(--sub);border:1px solid var(--bd);border-radius:99px;padding:6px 12px;font-size:12px;font-weight:700;cursor:pointer;flex-shrink:0}
 .ftab.act{background:var(--blue);color:#fff;border-color:var(--blue)}
 .ritem{background:var(--card);border:1px solid var(--bd);border-left:4px solid #64748b;border-radius:11px;padding:12px;margin-bottom:9px;font-size:13px;line-height:1.45}
 .ritem.ok{border-left-color:#22c55e}.ritem.bad{border-left-color:#ef4444}
-.rhead{display:flex;justify-content:space-between;font-size:11px;color:var(--sub);margin-bottom:5px;font-weight:700}
+.rhead{display:flex;justify-content:space-between;align-items:center;font-size:11px;color:var(--sub);margin-bottom:6px;font-weight:700;gap:6px}
+.sbtn{background:var(--card2);color:var(--tx);border:1px solid var(--bd);border-radius:7px;padding:3px 8px;font-size:11px;font-weight:700;cursor:pointer}
+.sbtn.on{background:rgba(245,158,11,.22);color:#fbbf24;border-color:#f59e0b}
+.hrow{background:var(--bg);border:1px solid var(--bd);border-radius:10px;padding:10px 12px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12.5px}
 </style>
 </head>
 <body>
 <div id="toast"></div>
+<canvas id="confCv" class="hide"></canvas>
 
 <!-- 1. PRE-EXAM INSTRUCTIONS SCREEN -->
 <div id="instView" class="inst-wrap">
   <div class="brand-bar">
-    <small>Anant Singh CBT Portal • Pro 2.0</small>
+    <small>Anant Singh CBT Portal • Ultra 3.0</small>
     <h1 id="iTitle">SSC &amp; Railway CBT Mock</h1>
     <div class="meta-row">
       <div class="mbox">Questions<b id="iCount">5</b></div>
@@ -141,15 +178,20 @@ body{background:var(--bg);color:var(--tx);min-height:100vh;display:flex;flex-dir
     </div>
   </div>
 
+  <div class="quick-links">
+    <button class="qlink" id="histBtn" onclick="openHistory()">📜 Recent Tests (0)</button>
+    <button class="qlink" id="savedBtn" onclick="openSaved()">⭐ Saved Qs (0)</button>
+  </div>
+
   <div id="resumeNote" class="resume-note hide">🔄 Aapka pichhla adha exam mila hai — Start dabate hi wahin se resume hoga!</div>
 
   <div class="ibox">
-    <h3>📋 Exam Instructions (TCS iON Format)</h3>
+    <h3>📋 Exam Instructions (TCS iON Ultra)</h3>
     <ul>
-      <li>Har sahi jawab par <b>+2 marks</b> aur har galat jawab par <b>-0.5 negative marking</b> hogi. Skipped sawal par 0 marks.</li>
-      <li><b>Left / Right Swipe</b> ya <b>Grid Button</b> se kisi bhi sawal par turant ja sakte hain.</li>
-      <li><b>Anti-Cheat Monitor (Warning Mode):</b> Exam ke dauran app/tab switch karne par warning count record hogi (exam auto-submit nahi hoga).</li>
-      <li>Exam ke baad <b>Save Score &amp; Claim Quiz Points</b> zaroor dabayein taaki points bot mein jud sakein.</li>
+      <li>Har sahi jawab par <b>+2 marks</b> aur galat jawab par <b>-0.5 negative marking</b> hogi. Skipped sawal par 0 marks.</li>
+      <li><b>Pro Tools:</b> Maths/Reasoning ke liye <b>✏️ Rough Sheet</b>, galat option cut karne ke liye <b>✕ Strike-through</b>, aur <b>📄 Full Paper View</b> available hai.</li>
+      <li><b>Anti-Cheat Monitor (Warning Mode):</b> Exam ke dauran tab/app switch karne par sirf warning count record hogi (exam auto-submit nahi hoga).</li>
+      <li>Submit ke baad <b>Save Score &amp; Claim Quiz Points</b> zaroor dabayein taaki points bot mein jud sakein.</li>
     </ul>
     <div class="legend">
       <div class="leg"><span class="dot d-ans">1</span> Answered</div>
@@ -172,7 +214,7 @@ body{background:var(--bg);color:var(--tx);min-height:100vh;display:flex;flex-dir
 <div id="examView" class="hide">
   <div class="top">
     <div class="tleft">
-      <div class="ebrand">ANANT SINGH CBT PORTAL</div>
+      <div class="ebrand">ANANT SINGH CBT PORTAL 3.0</div>
       <div class="etitle" id="eTitle">CBT Exam</div>
     </div>
     <div class="tright">
@@ -185,8 +227,11 @@ body{background:var(--bg);color:var(--tx);min-height:100vh;display:flex;flex-dir
   <div class="toolbar">
     <div class="tbtns">
       <button class="ibtn" onclick="openDrawer()">▦ Grid</button>
+      <button class="ibtn" onclick="openRough()">✏️ Rough</button>
+      <button class="ibtn" onclick="openPaper()">📄 Paper</button>
       <button class="ibtn" onclick="zoomFont(-1)">A-</button>
       <button class="ibtn" onclick="zoomFont(1)">A+</button>
+      <button class="ibtn" id="sfxBtn" onclick="toggleSfx()">🔊</button>
       <button class="ibtn" id="themeBtn" onclick="toggleTheme()">☀️</button>
     </div>
     <span id="warnBadge" class="wbadge hide">⚠️ 0</span>
@@ -201,7 +246,7 @@ body{background:var(--bg);color:var(--tx);min-height:100vh;display:flex;flex-dir
     </div>
     <div class="qtxt" id="qTxt">Loading...</div>
     <div id="opts"></div>
-    <div class="swipe-hint">👈 Swipe left/right to switch questions 👉</div>
+    <div class="swipe-hint">👈 Swipe left/right • Tap ✕ to eliminate wrong option 👉</div>
   </div>
 
   <div class="foot">
@@ -213,15 +258,58 @@ body{background:var(--bg);color:var(--tx);min-height:100vh;display:flex;flex-dir
 </div>
 
 <!-- SLIDE-UP QUESTION GRID DRAWER -->
-<div id="drawerBg" class="overlay hide" onclick="if(event.target===this)closeDrawer()">
+<div id="drawerBg" class="overlay hide" onclick="if(event.target===this)closeModal('drawerBg')">
   <div class="drawer">
     <div class="dhead">
       <h3 style="font-size:15px">▦ Question Palette &amp; Summary</h3>
-      <button class="ibtn" onclick="closeDrawer()">✕ Close</button>
+      <button class="ibtn" onclick="closeModal('drawerBg')">✕ Close</button>
     </div>
     <div class="dstats" id="dStats"></div>
     <div class="dgrid" id="dGrid"></div>
-    <button class="btn b-red" style="width:100%" onclick="closeDrawer();confirmSubmit()">Submit Exam Now</button>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+      <button class="btn b-blue" onclick="closeModal('drawerBg');openPaper()">📄 Full Paper View</button>
+      <button class="btn b-red" onclick="closeModal('drawerBg');confirmSubmit()">Submit Exam</button>
+    </div>
+  </div>
+</div>
+
+<!-- FULL QUESTION PAPER MODAL -->
+<div id="paperBg" class="overlay hide" onclick="if(event.target===this)closeModal('paperBg')">
+  <div class="drawer">
+    <div class="dhead">
+      <h3 style="font-size:15px">📄 Full Question Paper (Tap to Jump)</h3>
+      <button class="ibtn" onclick="closeModal('paperBg')">✕ Close</button>
+    </div>
+    <div id="paperList"></div>
+  </div>
+</div>
+
+<!-- BUILT-IN ROUGH SHEET DRAWING PAD -->
+<div id="roughBg" class="overlay hide" onclick="if(event.target===this)closeModal('roughBg')">
+  <div class="drawer">
+    <div class="dhead">
+      <h3 style="font-size:15px">✏️ Rough Sheet (Maths / Reasoning)</h3>
+      <button class="ibtn" onclick="closeModal('roughBg')">✕ Done</button>
+    </div>
+    <div class="rtools">
+      <button class="rtool act" id="rtBlue" onclick="setRoughTool('pen','#1d4ed8',2.6,this)">🖊️ Blue</button>
+      <button class="rtool" id="rtRed" onclick="setRoughTool('pen','#dc2626',2.6,this)">🖊️ Red</button>
+      <button class="rtool" id="rtBlk" onclick="setRoughTool('pen','#0f172a',2.6,this)">🖊️ Black</button>
+      <button class="rtool" id="rtEra" onclick="setRoughTool('erase','#ffffff',18,this)">🧽 Eraser</button>
+      <button class="rtool" onclick="clearRough()">🗑️ Clear</button>
+    </div>
+    <canvas id="roughCv"></canvas>
+  </div>
+</div>
+
+<!-- HISTORY & SAVED QUESTIONS MODAL -->
+<div id="extraBg" class="overlay hide" onclick="if(event.target===this)closeModal('extraBg')">
+  <div class="drawer">
+    <div class="dhead">
+      <h3 id="extraTitle" style="font-size:15px">📜 Recent Tests</h3>
+      <button class="ibtn" onclick="closeModal('extraBg')">✕ Close</button>
+    </div>
+    <div id="extraBody"></div>
   </div>
 </div>
 
@@ -245,7 +333,15 @@ body{background:var(--bg);color:var(--tx);min-height:100vh;display:flex;flex-dir
 
   <div class="sgrid" id="resGrid"></div>
 
-  <button class="btn b-grn" style="width:100%;padding:14px;font-size:15px;margin-bottom:14px" onclick="syncBot()">💾 Save Score &amp; Claim Quiz Points</button>
+  <!-- Per-Question Time Bar Graph -->
+  <div class="tcard">
+    <h3><span>📊 Question-wise Time Analysis</span><span style="font-size:11px;color:var(--sub);font-weight:600">🟢Right 🔴Wrong ⚪Skip</span></h3>
+    <div class="bars" id="timeBars"></div>
+    <div id="trapBox" class="trap hide"></div>
+  </div>
+
+  <button class="btn b-grn" style="width:100%;padding:14px;font-size:15px;margin-bottom:10px" onclick="syncBot()">💾 Save Score &amp; Claim Quiz Points</button>
+  <button class="qlink" style="width:100%;margin-bottom:14px" onclick="openSaved()">⭐ Open My Saved Questions</button>
 
   <h3 style="font-size:15px">📝 Detailed Answer &amp; Time Review</h3>
   <div class="ftabs" id="fTabs"></div>
@@ -269,9 +365,45 @@ const FALLBACK = {
   ]
 };
 
-let exam = FALLBACK, cur = 0, ans = [], rev = [], vis = [], qSec = [];
+let exam = FALLBACK, cur = 0, ans = [], rev = [], vis = [], qSec = [], elim = [];
 let totalSec = 180, leftSec = 180, iv = null, started = false, submitted = false;
-let warns = 0, lastWarnTs = 0, fontPx = 16, resultPayload = null, revFilter = "all", mainBtnBound = false;
+let warns = 0, lastWarnTs = 0, fontPx = 16, soundOn = true;
+let resultPayload = null, revFilter = "all", mainBtnBound = false;
+
+// Storage Helpers
+function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+function lsDel(k) { try { localStorage.removeItem(k); } catch (e) {} }
+function lsJson(k, def) { try { const v = lsGet(k); return v ? JSON.parse(v) : def; } catch (e) { return def; } }
+function esc(s) { return String(s).replace(/[&<>"']/g, m => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[m])); }
+function fmtT(s) { return `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`; }
+function closeModal(id) { document.getElementById(id).classList.add("hide"); }
+
+// Haptic + Soft Web Audio Sound Effects (0 KB files)
+let actx = null;
+function playSfx(kind) {
+  if (!soundOn) return;
+  try {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    if (!actx) actx = new AC();
+    if (actx.state === "suspended") actx.resume();
+    const now = actx.currentTime;
+    const tone = (freq, dur, type, vol, delay = 0) => {
+      const o = actx.createOscillator(), g = actx.createGain();
+      o.type = type; o.frequency.setValueAtTime(freq, now + delay);
+      g.gain.setValueAtTime(vol, now + delay);
+      g.gain.exponentialRampToValueAtTime(0.001, now + delay + dur);
+      o.connect(g); g.connect(actx.destination);
+      o.start(now + delay); o.stop(now + delay + dur);
+    };
+    if (kind === "sel") tone(620, 0.05, "sine", 0.06);
+    else if (kind === "tap") tone(440, 0.035, "triangle", 0.04);
+    else if (kind === "tick") tone(880, 0.06, "sine", 0.05);
+    else if (kind === "warn") { tone(320, 0.12, "sawtooth", 0.05); tone(240, 0.14, "sawtooth", 0.05, 0.13); }
+    else if (kind === "win") { tone(523, 0.12, "sine", 0.07, 0); tone(659, 0.12, "sine", 0.07, 0.1); tone(784, 0.22, "sine", 0.08, 0.2); }
+  } catch (e) {}
+}
 
 function haptic(type) {
   try {
@@ -283,11 +415,13 @@ function haptic(type) {
   } catch (e) {}
 }
 
-function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
-function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
-function lsDel(k) { try { localStorage.removeItem(k); } catch (e) {} }
-function esc(s) { return String(s).replace(/[&<>"']/g, m => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[m])); }
-function fmtT(s) { return `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`; }
+function toggleSfx() {
+  soundOn = !soundOn;
+  document.getElementById("sfxBtn").textContent = soundOn ? "🔊" : "🔇";
+  lsSet("cbt_sfx", soundOn ? "1" : "0");
+  if (soundOn) playSfx("sel");
+  haptic("tap");
+}
 
 let toastTimer = null;
 function showToast(msg) {
@@ -316,7 +450,7 @@ async function decodeHash() {
 
 function saveState() {
   if (!started || submitted) return;
-  lsSet("cbt_" + exam.id, JSON.stringify({ cur, ans, rev, vis, qSec, leftSec, warns }));
+  lsSet("cbt_" + exam.id, JSON.stringify({ cur, ans, rev, vis, qSec, elim, leftSec, warns }));
 }
 
 function loadSavedState() {
@@ -328,6 +462,7 @@ function loadSavedState() {
       cur = Math.min(exam.q.length - 1, Math.max(0, s.cur || 0));
       ans = s.ans; rev = s.rev; vis = s.vis;
       qSec = Array.isArray(s.qSec) && s.qSec.length === exam.q.length ? s.qSec : Array(exam.q.length).fill(0);
+      elim = Array.isArray(s.elim) && s.elim.length === exam.q.length ? s.elim : exam.q.map(() => [false, false, false, false]);
       leftSec = s.leftSec; warns = s.warns || 0;
       return true;
     }
@@ -339,14 +474,14 @@ function zoomFont(d) {
   fontPx = Math.max(13, Math.min(22, fontPx + d));
   document.documentElement.style.setProperty("--qfs", fontPx + "px");
   lsSet("cbt_fs", String(fontPx));
-  haptic("tap");
+  playSfx("tap"); haptic("tap");
 }
 
 function toggleTheme() {
   const isLight = document.body.classList.toggle("light");
   document.getElementById("themeBtn").textContent = isLight ? "🌙" : "☀️";
   lsSet("cbt_theme", isLight ? "light" : "dark");
-  haptic("tap");
+  playSfx("tap"); haptic("tap");
 }
 
 function stateClass(i) {
@@ -360,8 +495,7 @@ function stateClass(i) {
 }
 
 function renderPal() {
-  const html = exam.q.map((_, i) => `<button class="${stateClass(i)}" onclick="jump(${i})">${i + 1}</button>`).join("");
-  document.getElementById("pal").innerHTML = html;
+  document.getElementById("pal").innerHTML = exam.q.map((_, i) => `<button class="${stateClass(i)}" onclick="jump(${i})">${i + 1}</button>`).join("");
   const done = ans.filter(x => x !== null).length;
   document.getElementById("progFill").style.width = `${Math.round((done * 100) / exam.q.length)}%`;
   const curBtn = document.querySelector("#pal .pbtn.cur");
@@ -374,9 +508,14 @@ function renderQ() {
   document.getElementById("qNum").textContent = `Question ${cur + 1} / ${exam.q.length}`;
   document.getElementById("qChip").textContent = `+2 / -0.5 • ⏱ ${qSec[cur]}s`;
   document.getElementById("qTxt").textContent = q[0];
-  document.getElementById("opts").innerHTML = q[1].map((o, i) =>
-    `<div class="opt ${ans[cur] === i ? "sel" : ""}" onclick="pick(${i})"><span class="okey">${labels[i]})</span><span>${esc(o)}</span></div>`
-  ).join("");
+  document.getElementById("opts").innerHTML = q[1].map((o, i) => {
+    const isSel = ans[cur] === i, isEl = !!(elim[cur] && elim[cur][i]);
+    return `<div class="opt ${isSel ? "sel" : ""} ${isEl ? "elim" : ""}" onclick="pick(${i})">
+      <span class="okey">${labels[i]})</span>
+      <span class="otxt">${esc(o)}</span>
+      <button class="xbtn" title="Eliminate option" onclick="toggleElim(event,${i})">${isEl ? "↺" : "✕"}</button>
+    </div>`;
+  }).join("");
   document.getElementById("revBtn").textContent = rev[cur] ? "Unmark" : "Review";
   document.getElementById("nextBtn").textContent = cur === exam.q.length - 1 ? "Submit Exam" : "Save & Next";
   updateWarnBadge();
@@ -386,46 +525,129 @@ function renderQ() {
 
 function updateWarnBadge() {
   const b = document.getElementById("warnBadge");
-  if (warns > 0) { b.textContent = `⚠️ Switch: ${warns}`; b.classList.remove("hide"); }
+  if (warns > 0) { b.textContent = `⚠️ ${warns}`; b.classList.remove("hide"); }
   else b.classList.add("hide");
 }
 
-function pick(i) { ans[cur] = i; haptic("sel"); renderQ(); }
-function clearAns() { ans[cur] = null; rev[cur] = false; haptic("tap"); renderQ(); }
-function toggleRev() { rev[cur] = !rev[cur]; haptic("tap"); renderQ(); }
-function jump(i) { cur = i; closeDrawer(); haptic("tap"); renderQ(); }
+function pick(i) {
+  if (elim[cur]) elim[cur][i] = false;
+  ans[cur] = i;
+  playSfx("sel"); haptic("sel");
+  renderQ();
+}
+function toggleElim(e, i) {
+  e.stopPropagation();
+  if (!elim[cur]) elim[cur] = [false, false, false, false];
+  elim[cur][i] = !elim[cur][i];
+  if (elim[cur][i] && ans[cur] === i) ans[cur] = null;
+  playSfx("tap"); haptic("tap");
+  renderQ();
+}
+function clearAns() { ans[cur] = null; rev[cur] = false; elim[cur] = [false, false, false, false]; playSfx("tap"); haptic("tap"); renderQ(); }
+function toggleRev() { rev[cur] = !rev[cur]; playSfx("tap"); haptic("tap"); renderQ(); }
+function jump(i) { cur = i; closeModal("drawerBg"); closeModal("paperBg"); playSfx("tap"); haptic("tap"); renderQ(); }
 function move(d) {
   if (d === 1 && cur === exam.q.length - 1) return confirmSubmit();
   cur = Math.max(0, Math.min(exam.q.length - 1, cur + d));
-  haptic("tap"); renderQ();
+  playSfx("tap"); haptic("tap"); renderQ();
 }
 
 function openDrawer() {
-  let cAns = 0, cVis = 0, cRev = 0, cNv = 0;
+  let cAns = 0, cVis = 0, cNv = 0;
   exam.q.forEach((_, i) => {
     if (ans[i] !== null) cAns++;
-    else if (rev[i]) cRev++;
     else if (vis[i]) cVis++;
     else cNv++;
   });
   document.getElementById("dStats").innerHTML = `
     <div class="dstat"><span>🟢 Answered</span><span>${cAns}</span></div>
-    <div class="dstat"><span>🔴 Skipped</span><span>${cVis}</span></div>
+    <div class="dstat"><span>🔴 Not Answered</span><span>${cVis}</span></div>
     <div class="dstat"><span>🟣 Review</span><span>${rev.filter(Boolean).length}</span></div>
     <div class="dstat"><span>⚪ Not Visited</span><span>${cNv}</span></div>
   `;
   document.getElementById("dGrid").innerHTML = exam.q.map((_, i) => `<button class="${stateClass(i)}" onclick="jump(${i})">${i + 1}</button>`).join("");
   document.getElementById("drawerBg").classList.remove("hide");
-  haptic("tap");
+  playSfx("tap"); haptic("tap");
 }
-function closeDrawer() { document.getElementById("drawerBg").classList.add("hide"); }
+
+function openPaper() {
+  const labels = ["A", "B", "C", "D"];
+  document.getElementById("paperList").innerHTML = exam.q.map((q, i) => {
+    const st = ans[i] !== null ? `🟢 Ans: ${labels[ans[i]]}` : (rev[i] ? "🟣 Review" : (vis[i] ? "🔴 Skipped" : "⚪ New"));
+    return `<div class="qp-item" onclick="jump(${i})">
+      <div class="qp-tag"><span>Question ${i + 1}</span><span>${st}</span></div>
+      <div>${esc(q[0])}</div>
+    </div>`;
+  }).join("");
+  document.getElementById("paperBg").classList.remove("hide");
+  playSfx("tap"); haptic("tap");
+}
+
+// Built-in Rough Sheet Pad (Persists strokes across exam)
+let roughInit = false, rDrawing = false, rMode = "pen", rColor = "#1d4ed8", rSize = 2.6, rCtx = null;
+function initRoughCanvas() {
+  const cv = document.getElementById("roughCv");
+  const rect = cv.getBoundingClientRect();
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  cv.width = Math.max(300, Math.round(rect.width * dpr));
+  cv.height = Math.max(240, Math.round(rect.height * dpr));
+  rCtx = cv.getContext("2d");
+  rCtx.scale(dpr, dpr);
+  rCtx.fillStyle = "#ffffff";
+  rCtx.fillRect(0, 0, rect.width, rect.height);
+  rCtx.lineCap = "round"; rCtx.lineJoin = "round";
+
+  const getPt = e => {
+    const r = cv.getBoundingClientRect();
+    return { x: e.clientX - r.left, y: e.clientY - r.top };
+  };
+  cv.addEventListener("pointerdown", e => {
+    e.preventDefault();
+    cv.setPointerCapture(e.pointerId);
+    rDrawing = true;
+    const p = getPt(e);
+    rCtx.beginPath(); rCtx.moveTo(p.x, p.y);
+  });
+  cv.addEventListener("pointermove", e => {
+    if (!rDrawing) return;
+    e.preventDefault();
+    const p = getPt(e);
+    rCtx.strokeStyle = rMode === "erase" ? "#ffffff" : rColor;
+    rCtx.lineWidth = rSize;
+    rCtx.lineTo(p.x, p.y);
+    rCtx.stroke();
+  });
+  const end = () => { rDrawing = false; };
+  cv.addEventListener("pointerup", end);
+  cv.addEventListener("pointercancel", end);
+  roughInit = true;
+}
+function openRough() {
+  document.getElementById("roughBg").classList.remove("hide");
+  if (!roughInit) setTimeout(initRoughCanvas, 30);
+  playSfx("tap"); haptic("tap");
+}
+function setRoughTool(mode, color, size, btn) {
+  rMode = mode; rColor = color; rSize = size;
+  document.querySelectorAll(".rtool").forEach(b => b.classList.remove("act"));
+  if (btn) btn.classList.add("act");
+  playSfx("tap");
+}
+function clearRough() {
+  if (!rCtx) return;
+  const cv = document.getElementById("roughCv"), r = cv.getBoundingClientRect();
+  rCtx.fillStyle = "#ffffff";
+  rCtx.fillRect(0, 0, r.width, r.height);
+  playSfx("tap"); haptic("tap");
+}
 
 function beginExam() {
   started = true;
+  try { if (tg && tg.enableClosingConfirmation) tg.enableClosingConfirmation(); } catch (e) {}
   document.getElementById("instView").classList.add("hide");
   document.getElementById("examView").classList.remove("hide");
   document.getElementById("eTitle").textContent = exam.t || "CBT Exam";
-  haptic("ok");
+  playSfx("sel"); haptic("ok");
   renderQ();
   startTimer();
 }
@@ -444,6 +666,7 @@ function startTimer() {
     qSec[cur] = (qSec[cur] || 0) + 1;
     document.getElementById("qChip").textContent = `+2 / -0.5 • ⏱ ${qSec[cur]}s`;
     draw();
+    if (leftSec > 0 && leftSec <= 10) playSfx("tick");
     if (leftSec % 5 === 0) saveState();
     if (leftSec <= 0) { clearInterval(iv); showToast("⏱ Time Up! Auto-submitting exam..."); submitExam(); }
   }, 1000);
@@ -458,7 +681,7 @@ function triggerTabWarning() {
   warns++;
   updateWarnBadge();
   saveState();
-  haptic("warn");
+  playSfx("warn"); haptic("warn");
   showToast(`⚠️ Anti-Cheat Warning #${warns}: Exam ke beech tab/app switch mat karein!`);
 }
 document.addEventListener("visibilitychange", () => { if (document.hidden) triggerTabWarning(); });
@@ -476,6 +699,115 @@ sz.addEventListener("touchend", e => {
   }
 }, { passive: true });
 
+// Lightweight Topper Confetti (pct >= 75)
+function fireConfetti() {
+  const cv = document.getElementById("confCv");
+  cv.classList.remove("hide");
+  cv.width = window.innerWidth; cv.height = window.innerHeight;
+  const ctx = cv.getContext("2d");
+  const cols = ["#38bdf8", "#22c55e", "#facc15", "#f472b6", "#a855f7", "#fb923c"];
+  const ps = Array.from({ length: 70 }, () => ({
+    x: Math.random() * cv.width, y: -20 - Math.random() * 140,
+    vx: (Math.random() - 0.5) * 4, vy: 2.5 + Math.random() * 4.5,
+    s: 5 + Math.random() * 6, c: cols[Math.floor(Math.random() * cols.length)], r: Math.random() * 6
+  }));
+  const t0 = performance.now();
+  function step(now) {
+    ctx.clearRect(0, 0, cv.width, cv.height);
+    ps.forEach(p => {
+      p.x += p.vx; p.y += p.vy; p.r += 0.1;
+      ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.r);
+      ctx.fillStyle = p.c; ctx.fillRect(-p.s / 2, -p.s / 2, p.s, p.s * 0.6);
+      ctx.restore();
+    });
+    if (now - t0 < 3200) requestAnimationFrame(step);
+    else { ctx.clearRect(0, 0, cv.width, cv.height); cv.classList.add("hide"); }
+  }
+  requestAnimationFrame(step);
+}
+
+// Local History & Starred Questions
+function updateHomeBadges() {
+  const hist = lsJson("cbt_hist", []);
+  const stars = lsJson("cbt_stars", []);
+  document.getElementById("histBtn").textContent = `📜 Recent Tests (${hist.length})`;
+  document.getElementById("savedBtn").textContent = `⭐ Saved Qs (${stars.length})`;
+}
+
+function saveHistory(entry) {
+  const hist = lsJson("cbt_hist", []);
+  hist.unshift(entry);
+  lsSet("cbt_hist", JSON.stringify(hist.slice(0, 10)));
+  updateHomeBadges();
+}
+
+function isStarred(qText) {
+  return lsJson("cbt_stars", []).some(x => x.q === qText);
+}
+
+function toggleStar(i) {
+  const q = exam.q[i];
+  let stars = lsJson("cbt_stars", []);
+  const idx = stars.findIndex(x => x.q === q[0]);
+  if (idx >= 0) {
+    stars.splice(idx, 1);
+    showToast("Removed from Saved Questions");
+  } else {
+    stars.unshift({ q: q[0], opts: q[1], ans: q[2], exp: q[3] || "", topic: exam.t || "CBT" });
+    stars = stars.slice(0, 40);
+    showToast("⭐ Saved for future revision!");
+  }
+  lsSet("cbt_stars", JSON.stringify(stars));
+  updateHomeBadges();
+  playSfx("sel"); haptic("sel");
+  renderReview(revFilter);
+}
+
+function removeSaved(idx) {
+  const stars = lsJson("cbt_stars", []);
+  stars.splice(idx, 1);
+  lsSet("cbt_stars", JSON.stringify(stars));
+  updateHomeBadges();
+  openSaved();
+}
+
+function openHistory() {
+  const hist = lsJson("cbt_hist", []);
+  document.getElementById("extraTitle").textContent = `📜 Recent CBT Tests (${hist.length})`;
+  if (!hist.length) {
+    document.getElementById("extraBody").innerHTML = `<div class="ritem" style="text-align:center;color:var(--sub)">Abhi tak koi CBT test record nahi hai. Exam submit karte hi yahan history save hogi!</div>`;
+  } else {
+    document.getElementById("extraBody").innerHTML = hist.map(h => `
+      <div class="hrow">
+        <div><b>${esc(h.t)}</b><div style="font-size:11px;color:var(--sub);margin-top:2px">${esc(h.date)} • ✅${h.ok} ❌${h.bad} ⏭️${h.skip}</div></div>
+        <div style="text-align:right"><b style="color:var(--pri);font-size:14px">${h.marks}/${h.maxM}</b><div style="font-size:11px;color:#4ade80">${h.acc}% Acc</div></div>
+      </div>
+    `).join("") + `<button class="btn b-gray" style="width:100%;margin-top:6px" onclick="lsDel('cbt_hist');updateHomeBadges();openHistory()">🗑️ Clear History</button>`;
+  }
+  document.getElementById("extraBg").classList.remove("hide");
+  playSfx("tap");
+}
+
+function openSaved() {
+  const stars = lsJson("cbt_stars", []);
+  const labels = ["A", "B", "C", "D"];
+  document.getElementById("extraTitle").textContent = `⭐ Saved Tough Questions (${stars.length})`;
+  if (!stars.length) {
+    document.getElementById("extraBody").innerHTML = `<div class="ritem" style="text-align:center;color:var(--sub)">Koi saved question nahi hai. Exam review mein kisi bhi sawal par <b>⭐ Save</b> tap karein!</div>`;
+  } else {
+    document.getElementById("extraBody").innerHTML = stars.map((s, idx) => `
+      <div class="ritem ok">
+        <div class="rhead"><span>${esc(s.topic)}</span><button class="sbtn on" onclick="removeSaved(${idx})">✕ Remove</button></div>
+        <b>${esc(s.q)}</b>
+        <div style="margin-top:6px;color:#22c55e;font-weight:700">✅ Ans: ${labels[s.ans]}) ${esc(s.opts[s.ans])}</div>
+        ${s.exp ? `<div style="color:var(--sub);margin-top:5px;font-size:12px">💡 ${esc(s.exp)}</div>` : ""}
+      </div>
+    `).join("");
+  }
+  document.getElementById("extraBg").classList.remove("hide");
+  playSfx("tap");
+}
+
 function confirmSubmit() {
   const left = ans.filter(x => x === null).length;
   const msg = left ? `${left} questions abhi skipped hain. Kya exam submit karein?` : "Exam submit karke Pro Scorecard dekhein?";
@@ -488,7 +820,9 @@ function submitExam() {
   submitted = true;
   clearInterval(iv);
   lsDel("cbt_" + exam.id);
-  haptic("ok");
+  closeModal("drawerBg"); closeModal("paperBg"); closeModal("roughBg");
+  try { if (tg && tg.disableClosingConfirmation) tg.disableClosingConfirmation(); } catch (e) {}
+  playSfx("win"); haptic("ok");
 
   let ok = 0, bad = 0, skip = 0;
   exam.q.forEach((q, i) => {
@@ -507,6 +841,8 @@ function submitExam() {
   const qualified = pct >= 60;
 
   resultPayload = { id: exam.id, t: exam.t, n: exam.q.length, ok, bad, skip, m: marks, sec: used };
+  const dt = new Date().toLocaleDateString("en-IN", { day: "2-digit", month: "short" });
+  saveHistory({ id: exam.id, t: exam.t, marks, maxM, acc, pct, ok, bad, skip, date: dt });
 
   document.getElementById("examView").classList.add("hide");
   document.getElementById("resView").classList.remove("hide");
@@ -537,6 +873,27 @@ function submitExam() {
     <div class="sbox">Slowest Question<b>Q${maxQIdx + 1} (${qSec[maxQIdx]}s)</b></div>
   `;
 
+  // Render Per-Question Time Bar Graph + Time Trap Alert
+  const maxS = Math.max(5, ...qSec);
+  let trapIdx = -1, trapSec = 0;
+  document.getElementById("timeBars").innerHTML = exam.q.map((q, i) => {
+    const cls = ans[i] === null ? "" : (ans[i] === q[2] ? "ok" : "bad");
+    const hPct = Math.max(10, Math.round((qSec[i] * 100) / maxS));
+    if (cls !== "ok" && qSec[i] > trapSec) { trapSec = qSec[i]; trapIdx = i; }
+    return `<div class="bcol"><span class="bval">${qSec[i]}s</span><div class="bfill ${cls}" style="height:${hPct}%"></div><span class="blbl">Q${i + 1}</span></div>`;
+  }).join("");
+
+  const trapEl = document.getElementById("trapBox");
+  if (trapIdx >= 0 && trapSec >= Math.max(12, avgSec)) {
+    const kindTxt = ans[trapIdx] === null ? "skip" : "galat";
+    trapEl.textContent = `⚠️ Time Trap Alert: Q${trapIdx + 1} par sabse zyada (${trapSec}s) lage aur jawab ${kindTxt} raha!`;
+    trapEl.classList.remove("hide");
+  } else {
+    trapEl.classList.add("hide");
+  }
+
+  if (pct >= 75) fireConfetti();
+
   renderReview("all");
   if (tg && tg.MainButton) {
     tg.MainButton.setText("💾 Save Score & Claim Points");
@@ -566,9 +923,13 @@ function renderReview(filter) {
     const your = isSkip ? "Skipped" : `${labels[ans[i]]}) ${esc(q[1][ans[i]])}`;
     const right = `${labels[q[2]]}) ${esc(q[1][q[2]])}`;
     const markTxt = isSkip ? "0" : (isOk ? "+2" : "-0.5");
+    const starred = isStarred(q[0]);
     const exp = q[3] ? `<div style="color:var(--sub);margin-top:6px;padding-top:6px;border-top:1px dashed var(--bd)">💡 ${esc(q[3])}</div>` : "";
     return `<div class="ritem ${kind === "skip" ? "" : kind}">
-      <div class="rhead"><span>Q${i + 1} • ${markTxt} marks</span><span>⏱ ${qSec[i]}s</span></div>
+      <div class="rhead">
+        <span>Q${i + 1} • ${markTxt} marks • ⏱ ${qSec[i]}s</span>
+        <button class="sbtn ${starred ? "on" : ""}" onclick="toggleStar(${i})">${starred ? "⭐ Saved" : "☆ Save"}</button>
+      </div>
       <b>${esc(q[0])}</b>
       <div style="margin-top:6px">Aapka: <b>${your}</b><br>Sahi: <b style="color:#22c55e">${right}</b></div>
       ${exp}
@@ -592,6 +953,10 @@ function syncBot() {
     document.body.classList.add("light");
     document.getElementById("themeBtn").textContent = "🌙";
   }
+  if (lsGet("cbt_sfx") === "0") {
+    soundOn = false;
+    document.getElementById("sfxBtn").textContent = "🔇";
+  }
   const savedFs = parseInt(lsGet("cbt_fs") || "16", 10);
   if (savedFs >= 13 && savedFs <= 22) {
     fontPx = savedFs;
@@ -604,11 +969,13 @@ function syncBot() {
   rev = Array(exam.q.length).fill(false);
   vis = Array(exam.q.length).fill(false);
   qSec = Array(exam.q.length).fill(0);
+  elim = exam.q.map(() => [false, false, false, false]);
   totalSec = leftSec = (exam.m || 5) * 60;
 
   document.getElementById("iTitle").textContent = exam.t || "CBT Mock Exam";
   document.getElementById("iCount").textContent = exam.q.length;
   document.getElementById("iMins").textContent = `${exam.m || 5} min`;
+  updateHomeBadges();
 
   if (loadSavedState()) {
     document.getElementById("resumeNote").classList.remove("hide");
